@@ -379,11 +379,11 @@ $poktan_list = query($query_sql);
                         <!-- 2. Input Search -->
                         <div class="bg-white p-1 rounded-xl shadow-sm flex items-center flex-1 relative">
                             <input type="text" id="searchInput" name="search" value="<?= htmlspecialchars($search) ?>"
-                                autocomplete="off" placeholder="Cari kelompok tani atau nama ketua..."
+                                autocomplete="off" placeholder="Cari kelompok tani atau sektor ..."
                                 class="flex-1 px-4 py-1.5 text-xs md:text-sm text-slate-800 placeholder-slate-400 bg-transparent focus:outline-none">
                             <button type="submit"
-                                class="bg-search-green text-white px-6 py-2 rounded-xl text-xs md:text-sm font-medium hover:opacity-90 ui-transition flex items-center justify-center shrink-0">
-                                <i class="fas fa-search mr-2"></i>Cari
+                                class="bg-search-green text-white px-4 py-2 rounded-xl text-xs md:text-sm font-medium hover:opacity-90 ui-transition flex items-center justify-center shrink-0">
+                                <i class="fas fa-search"></i>
                             </button>
 
                             <!-- Suggestion Box dipindah ke dalam Wrapper Search agar presisi lebarnya -->
@@ -581,7 +581,7 @@ $poktan_list = query($query_sql);
         </div>
         <!-- Shimmer Skeleton -->
         <div id="skeletonContainer" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-            <?php for($i = 0; $i < 4; $i++): ?>
+            <?php for($i = 0; $i < 6; $i++): ?>
             <div
                 class="bg-white border border-slate-200 rounded-sm overflow-hidden p-0 flex flex-col justify-between h-72">
                 <div class="w-full aspect-[4/3] shimmer-bg"></div>

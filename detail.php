@@ -420,18 +420,19 @@ if (isset($_SESSION['id'])) {
 
                             <div class=" px-3">
                                 <div>
-                                    <div class="text-slate-700 text-xs md:text-sm">Total Booking</div>
+                                    <div class="text-slate-700 text-xs md:text-sm">Pernah dibooking</div>
                                     <div class="font-medium text-emerald-800 inline-block md:text-base">
                                         <?= $total_booking ?> Kali</div>
                                 </div>
                             </div>
 
                             <!-- Full width: Daftar Anggota (collapsible) -->
-                            <div class="border border-slate-200 bg-green-50 py-2 px-3">
+                            <div class="border border-slate-200 bg-green-50 py-2 px-3 ">
                                 <button id="daftarAnggotaBtn" aria-expanded="false" onclick="toggleAnggota()"
-                                    class="w-full flex items-center justify-between gap-3">
-                                    <div class="text-slate-700 text-xs md:text-sm mb-0 font-bold text-left">Daftar
-                                        Anggota Petani</div>
+                                    class="w-full flex items-center justify-between gap-3 focus:outline-none">
+                                    <div class="text-slate-700 text-xs md:text-sm mb-0 font-bold text-left">
+                                        Daftar Anggota Petani
+                                    </div>
                                     <div class="text-slate-700 text-xs md:text-sm">
                                         <i class="fa fa-chevron-down ui-transition" aria-hidden="true"
                                             style="transform:rotate(0deg);"></i>
@@ -439,19 +440,29 @@ if (isset($_SESSION['id'])) {
                                 </button>
 
                                 <div id="daftarAnggotaList"
-                                    class="text-slate-700 leading-relaxed md:text-base mt-2 hidden" aria-hidden="true">
+                                    class="text-slate-700 leading-relaxed text-sm md:text-base mt-3 hidden"
+                                    aria-hidden="true">
                                     <?php
-                                if(!empty($poktan['daftar_nama_petani'])) {
-                                    $list_nama = explode(',', $poktan['daftar_nama_petani']);
-                                    echo '<ol class="list-decimal pl-4 space-y-1">';
-                                    foreach($list_nama as $nama_petani) {
-                                        echo '<li>' . htmlspecialchars(trim($nama_petani)) . '</li>';
-                                    }
-                                    echo '</ol>';
-                                } else {
-                                    echo '<span class="text-slate-400 italic">Belum ada daftar nama petani terintegrasi.</span>';
-                                }
-                                ?>
+        if(!empty($poktan['daftar_nama_petani'])) {
+            $list_nama = explode(',', $poktan['daftar_nama_petani']);
+            
+            // Grid container: 1 kolom di HP, otomatis max 3 kolom di layar sedang/besar
+            echo '<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">';
+            
+            $no = 1;
+            foreach($list_nama as $nama_petani) {
+                echo '<div class="flex items-center gap-2 border border-slate-300 bg-white p-2  shadow-sm text-xs md:text-sm">';
+                // Penomoran manual karena tidak pakai <ol> lagi
+                echo '<span class="text-slate-400 font-medium text-xs">' . $no++ . '.</span>';
+                echo '<span class="text-slate-700 font-medium truncate">' . htmlspecialchars(trim($nama_petani)) . '</span>';
+                echo '</div>';
+            }
+            
+            echo '</div>';
+        } else {
+            echo '<div class="text-slate-400 italic text-sm py-1">Belum ada daftar nama petani terintegrasi.</div>';
+        }
+        ?>
                                 </div>
                             </div>
 

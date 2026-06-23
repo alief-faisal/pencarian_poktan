@@ -75,7 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             </div>
             <button type="submit"
                 class="w-full bg-[#1a7431] hover:bg-[#135624] text-white font-medium py-2 rounded transition-colors">Masuk
-                Aplikasi</button>
+            </button>
         </form>
 
         <div class="mt-6 pt-4 border-t border-slate-100 text-center text-xs text-slate-400">

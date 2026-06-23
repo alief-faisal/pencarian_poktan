@@ -62,7 +62,7 @@ if (isset($_SESSION['role'])) {
 
         <div class="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-400">
             Sudah memiliki akun? <a href="login_user_poktan.php"
-                class="text-[#1a7431] font-medium hover:underline">Masuk Aplikasi</a>
+                class="text-[#1a7431] font-medium hover:underline">Masuk</a>
         </div>
     </div>
 </body>
