@@ -1,6 +1,24 @@
 <?php
+/* ==========================================================================
+   LOGIC: Inisialisasi Session, Database, prepared query data Poktan,
+   riwayat booking, kalkulasi peta lokasi, dan notifikasi pesan unread.
+   ========================================================================== */
 session_start();
 require_once 'config/database.php';
+
+if (!function_exists('query')) {
+    function query($sql) {
+        global $conn;
+        $result = mysqli_query($conn, $sql);
+        $rows = [];
+        if ($result) {
+            while ($row = mysqli_fetch_assoc($result)) {
+                $rows[] = $row;
+            }
+        }
+        return $rows;
+    }
+}
 
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 $data = query("SELECT * FROM kelompok_tani WHERE id = $id");
@@ -11,22 +29,23 @@ if (empty($data)) {
 }
 $poktan = $data[0];
 
-// rekomendasi: poktan lain dari kecamatan yang sama
 $kecamatan = isset($poktan['kecamatan']) ? $poktan['kecamatan'] : '';
 $recommendations = [];
 if (!empty($kecamatan)) {
-    $recommendations = query("SELECT * FROM kelompok_tani WHERE kecamatan = '" . addslashes($kecamatan) . "' AND id != $id LIMIT 4");
+    // Query ditingkatkan untuk menghitung total_booking masing-masing rekomendasi poktan secara langsung
+    $recommendations = query("SELECT kt.*, COALESCE(b.total_booking, 0) AS total_booking 
+                              FROM kelompok_tani kt 
+                              LEFT JOIN (SELECT poktan_id, COUNT(*) as total_booking FROM bookings GROUP BY poktan_id) b 
+                              ON kt.id = b.poktan_id 
+                              WHERE kt.kecamatan = '" . addslashes($kecamatan) . "' AND kt.id != $id LIMIT 6");
 }
 
-// Menghitung jumlah riwayat penanganan lahan dari database
 $count_booking = query("SELECT COUNT(*) as total FROM bookings WHERE poktan_id = $id");
 $total_booking = !empty($count_booking) ? $count_booking[0]['total'] : 0;
 
-// Set default koordinat Pandeglang jika data kosong
 $lat = !empty($poktan['latitude']) ? $poktan['latitude'] : '-6.3111';
 $lng = !empty($poktan['longitude']) ? $poktan['longitude'] : '106.1051';
 
-// Get unread chats count
 $unread_chats = 0;
 if (isset($_SESSION['id'])) {
     $uid = intval($_SESSION['id']);
@@ -43,11 +62,10 @@ if (isset($_SESSION['id'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Detail Kelompok - <?= htmlspecialchars($poktan['nama_kelompok']) ?></title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- LEAFLET MAPS API (Industry Clean Standard) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -68,7 +86,6 @@ if (isset($_SESSION['id'])) {
         background-color: #114e20;
     }
 
-    /* Mobile Hamburger Menu Styles */
     .mobile-menu {
         display: none;
         position: absolute;
@@ -76,7 +93,7 @@ if (isset($_SESSION['id'])) {
         right: 0;
         background: white;
         min-width: 200px;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
         border-radius: 0.5rem;
         padding: 0.5rem 0;
         z-index: 100;
@@ -93,29 +110,17 @@ if (isset($_SESSION['id'])) {
         color: #1f2937;
         font-weight: 500;
         font-size: 0.875rem;
-        transition: background-color 0.2s;
-        text-decoration: none;
         border-bottom: 1px solid #f3f4f6;
-    }
-
-    .mobile-menu a:last-child {
-        border-bottom: none;
-    }
-
-    .mobile-menu a:hover {
-        background-color: #f3f4f6;
     }
 
     .hamburger-btn {
         background: none;
         border: none;
         cursor: pointer;
-        padding: 0.5rem;
         display: flex;
         flex-direction: column;
         gap: 4px;
         width: 30px;
-        height: 30px;
         justify-content: center;
         align-items: center;
     }
@@ -129,38 +134,11 @@ if (isset($_SESSION['id'])) {
         transition: all 0.3s ease;
     }
 
-    .hamburger-btn.active span:nth-child(1) {
-        transform: rotate(45deg) translate(5px, 5px);
-    }
-
-    .hamburger-btn.active span:nth-child(2) {
-        opacity: 0;
-    }
-
-    .hamburger-btn.active span:nth-child(3) {
-        transform: rotate(-45deg) translate(5px, -5px);
-    }
-
-    /* Mobile specific styles */
     @media (max-width: 768px) {
         .hide-mobile {
             display: none !important;
         }
 
-        .show-mobile {
-            display: block !important;
-        }
-
-        .mobile-nav-actions {
-            display: flex !important;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .desktop-nav-actions {
-            display: none !important;
-        }
-
         .logo-container {
             display: none !important;
         }
@@ -169,40 +147,15 @@ if (isset($_SESSION['id'])) {
             display: none !important;
         }
 
-        .detail-title {
-            font-size: 12px !important;
-        }
-    }
-
-    @media (min-width: 769px) {
-        .show-mobile {
-            display: none !important;
-        }
-
-        .mobile-nav-actions {
-            display: none !important;
-        }
-
         .desktop-nav-actions {
-            display: flex !important;
-        }
-
-        .logo-container {
-            display: block !important;
-        }
-
-        .desktop-search {
-            display: block !important;
+            display: none !important;
         }
     }
 
-    /* When the logged-in poktan views their own page, show normal buttons but
-       display a forbidden overlay on hover and prevent clicks. */
     .self-disabled {
         position: relative;
         cursor: not-allowed;
-        text-decoration: none;
-        color: inherit;
+        width: 100%;
     }
 
     .self-disabled .forbidden-overlay {
@@ -211,32 +164,29 @@ if (isset($_SESSION['id'])) {
         display: flex;
         align-items: center;
         justify-content: center;
-        background: rgba(255, 255, 255, 0);
+        background: rgba(255, 255, 255, 0.85);
         opacity: 0;
-        transition: opacity .12s ease, background .12s ease;
+        transition: opacity .12s ease;
         pointer-events: none;
         border-radius: inherit;
     }
 
     .self-disabled:hover .forbidden-overlay {
-        background: rgba(255, 255, 255, 0.86);
         opacity: 1;
     }
 
-    .self-disabled .forbidden-overlay i {
-        color: #9ca3af;
-        font-size: 1rem;
+    #mainImage {
+        transition: opacity 0.25s ease-in-out;
     }
     </style>
 </head>
 
-<body class="bg-[#fcfcfd] text-[#374151] font-normal antialiased flex flex-col min-h-screen">
+<body class="bg-[#f2f4f5] text-[#002f34] antialiased flex flex-col min-h-screen">
 
-    <!-- NAVBAR PREMIUM - SAME AS INDEX.PHP -->
+    <!-- NAVBAR PREMIUM -->
     <nav class="bg-primary text-white shadow-sm sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4">
-
-            <!-- TOP BAR - Hidden on mobile -->
+            <!-- TOP BAR -->
             <div
                 class="hide-mobile flex justify-between items-center py-1.5 text-[11px] border-b border-white/10 opacity-90">
                 <div class="flex items-center gap-4">
@@ -250,36 +200,31 @@ if (isset($_SESSION['id'])) {
                             class="font-semibold text-emerald-200"><?= htmlspecialchars($_SESSION['nama']) ?></span></span>
                     <span class="text-white/30">|</span>
                     <a href="auth/logout.php" class="text-rose-300 font-medium">Keluar</a>
-                    <?php else: ?>
                     <?php endif; ?>
                 </div>
             </div>
 
-            <!-- MAIN BAR -->
-            <div class="py-4 flex items-center justify-between gap-6 relative">
-                <!-- Logo - Hidden on mobile -->
+            <!-- MAIN NAVBAR CONTENT -->
+            <div class="py-3 flex items-center justify-between gap-4 md:gap-6 relative">
                 <div class="logo-container flex-shrink-0">
                     <a href="index.php" class="block">
-                        <img src="assets/images/logo.png" alt="Logo" class="h-9 w-auto object-contain">
+                        <img src="assets/images/logod.png" alt="Logo" class="h-9 w-auto object-contain">
                     </a>
                 </div>
 
-                <!-- SEARCHBAR - Desktop -->
-                <div class="desktop-search flex-1 max-w-3xl relative">
-                    <form action="index.php" method="GET" id="searchForm">
-                        <div class="bg-white p-1 rounded-xl shadow-sm flex items-center">
-                            <input type="text" id="searchInput" name="search" autocomplete="off"
-                                placeholder="Cari kelompok tani ..."
+                <div class="flex-1 max-w-3xl relative">
+                    <form action="index.php" method="GET" class="w-full">
+                        <div class="bg-white p-1 rounded-xl shadow-sm flex items-center w-full">
+                            <input type="text" name="search" autocomplete="off" placeholder="Cari kelompok tani ..."
                                 class="w-full px-3 py-1.5 text-xs md:text-sm text-slate-800 placeholder-slate-400 bg-transparent focus:outline-none">
                             <button type="submit"
-                                class="bg-search-green text-white px-6 py-2 rounded-xl text-xs md:text-sm font-medium hover:opacity-90 ui-transition">
+                                class="bg-search-green text-white px-4 md:px-6 py-2 rounded-xl text-xs md:text-sm font-medium hover:opacity-90 ui-transition">
                                 <i class="fas fa-search"></i>
                             </button>
                         </div>
                     </form>
                 </div>
 
-                <!-- NAVIGATION ACTIONS - Desktop -->
                 <div class="desktop-nav-actions flex items-center gap-4 text-xs font-semibold text-white">
                     <?php if(isset($_SESSION['role'])): ?>
                     <a href="chat.php" class="hover:scale-105 transition-transform relative text-lg block py-1">
@@ -291,42 +236,32 @@ if (isset($_SESSION['id'])) {
                     <div class="flex items-center gap-3">
                         <a href="auth/login_user_poktan.php" class="hover:text-slate-200">Masuk</a>
                         <a href="auth/register_choose.php"
-                            class="bg-white text-emerald-800 px-3 py-1.5 rounded-full shadow-sm">Daftar</a>
+                            class="bg-white text-emerald-800 px-3 py-1.5 rounded-md shadow-sm">Daftar</a>
                     </div>
                     <?php endif; ?>
                 </div>
 
-                <!-- MOBILE NAVIGATION ACTIONS -->
-                <div class="mobile-nav-actions flex items-center gap-3">
+                <div class="md:hidden flex items-center gap-3 flex-shrink-0">
                     <?php if(isset($_SESSION['role'])): ?>
-                    <a href="chat.php" class="hover:scale-105 transition-transform relative text-lg block py-1">
+                    <a href="chat.php" class="relative text-lg block py-1">
                         <i class="far fa-comments"></i>
                         <?php if($unread_chats > 0): ?><span
                             class="absolute -top-1.5 -right-1.5 bg-rose-600 text-white text-[9px] font-bold px-1.5 rounded-full"><?= $unread_chats ?></span><?php endif; ?>
                     </a>
                     <?php endif; ?>
-
-                    <!-- Hamburger Button -->
-                    <button class="hamburger-btn" onclick="toggleMenu()" aria-label="Toggle menu">
-                        <span></span>
-                        <span></span>
-                        <span></span>
+                    <button class="hamburger-btn" onclick="toggleMenu()">
+                        <span></span><span></span><span></span>
                     </button>
                 </div>
 
-                <!-- Mobile Dropdown Menu -->
                 <div id="mobileMenu" class="mobile-menu">
                     <?php if(isset($_SESSION['role'])): ?>
-                    <a href="auth/logout.php" class="text-rose-600 font-medium">
-                        <i class="fas fa-sign-out-alt mr-2"></i>Keluar
-                    </a>
+                    <a href="auth/logout.php" class="text-rose-600 font-medium"><i
+                            class="fas fa-sign-out-alt mr-2"></i>Keluar</a>
                     <?php else: ?>
-                    <a href="auth/login_user_poktan.php">
-                        <i class="fas fa-sign-in-alt mr-2"></i>Masuk
-                    </a>
-                    <a href="auth/register_choose.php" class="font-medium text-emerald-600">
-                        <i class="fas fa-user-plus mr-2"></i>Daftar
-                    </a>
+                    <a href="auth/login_user_poktan.php"><i class="fas fa-sign-in-alt mr-2"></i>Masuk</a>
+                    <a href="auth/register_choose.php" class="font-medium text-emerald-600"><i
+                            class="fas fa-user-plus mr-2"></i>Daftar</a>
                     <?php endif; ?>
                 </div>
             </div>
@@ -334,242 +269,308 @@ if (isset($_SESSION['id'])) {
     </nav>
 
     <!-- BREADCRUMB -->
-    <div class="w-full bg-slate-100 border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 py-3 text-[11px] text-slate-500 flex items-center gap-1.5">
-            <a href="index.php" class="hover:text-emerald-700 transition-colors">Beranda</a>
+    <div class="w-full bg-white border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 py-2.5 text-xs text-slate-500 flex items-center gap-1.5">
+            <a href="index.php" class="hover:text-emerald-700">Beranda</a>
             <span class="text-slate-300">/</span>
-            <span class="text-slate-400">Kecamatan <?= htmlspecialchars($poktan['kecamatan']) ?></span>
+            <span class="text-slate-400">Kec. <?= htmlspecialchars($poktan['kecamatan']) ?></span>
             <span class="text-slate-300">/</span>
-            <span class="text-slate-800 font-medium"><?= htmlspecialchars($poktan['nama_kelompok']) ?></span>
+            <span class="text-slate-700 font-medium"><?= htmlspecialchars($poktan['nama_kelompok']) ?></span>
         </div>
     </div>
 
-    <!-- MAIN BODY CONTENT -->
+    <!-- MAIN CONTAINER -->
     <main class="flex-grow max-w-7xl mx-auto px-4 py-6 w-full">
-        <div class="bg-white shadow overflow-hidden">
-            <div class="p-4 md:p-6">
-                <div class="flex flex-col md:flex-row md:gap-8">
-                    <!-- Left: Image (450x450 on desktop) -->
-                    <div class="w-full overflow-hidden flex-shrink-0" style="max-width:450px;">
-                        <?php
-                        $fotoFile = isset($poktan['foto_poktan']) ? $poktan['foto_poktan'] : 'default.jpg';
-                        $mainImg = 'assets/images/default.jpg';
-                        if (strpos($fotoFile, '/') !== false) {
-                            $candidate = __DIR__ . '/assets/images/poktan/' . $fotoFile;
-                            if (file_exists($candidate)) $mainImg = 'assets/images/poktan/' . $fotoFile;
-                        } else {
-                            $p1 = __DIR__ . '/assets/images/poktan/' . $fotoFile;
-                            $p2 = __DIR__ . '/assets/images/' . $fotoFile;
-                            if (file_exists($p1)) $mainImg = 'assets/images/poktan/' . $fotoFile;
-                            elseif (file_exists($p2)) $mainImg = 'assets/images/' . $fotoFile;
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+            <!-- KOLOM KIRI -->
+            <div class="lg:col-span-2 space-y-4">
+                <!-- BALOK FOTO SLIDER -->
+                <div class="bg-white border border-slate-200 rounded-md overflow-hidden p-4 shadow-sm relative group">
+                    <?php
+                    $fotoFile = isset($poktan['foto_poktan']) ? $poktan['foto_poktan'] : 'default.jpg';
+                    $mainImg = 'assets/images/default.jpg';
+                    if (strpos($fotoFile, '/') !== false) {
+                        $candidate = __DIR__ . '/assets/images/poktan/' . $fotoFile;
+                        if (file_exists($candidate)) $mainImg = 'assets/images/poktan/' . $fotoFile;
+                    } else {
+                        $p1 = __DIR__ . '/assets/images/poktan/' . $fotoFile;
+                        $p2 = __DIR__ . '/assets/images/' . $fotoFile;
+                        if (file_exists($p1)) $mainImg = 'assets/images/poktan/' . $fotoFile;
+                        elseif (file_exists($p2)) $mainImg = 'assets/images/' . $fotoFile;
+                    }
+                    $galleryThumbs = [];
+                    $folder = __DIR__ . '/assets/images/poktan/' . intval($poktan['id']) . '/';
+                    if (is_dir($folder)) {
+                        foreach (scandir($folder) as $f) {
+                            if (in_array($f, ['.', '..'])) continue;
+                            $galleryThumbs[] = 'assets/images/poktan/' . intval($poktan['id']) . '/' . $f;
                         }
-                        $galleryThumbs = [];
-                        $folder = __DIR__ . '/assets/images/poktan/' . intval($poktan['id']) . '/';
-                        if (is_dir($folder)) {
-                            foreach (scandir($folder) as $f) {
-                                if (in_array($f, ['.', '..'])) continue;
-                                $galleryThumbs[] = 'assets/images/poktan/' . intval($poktan['id']) . '/' . $f;
+                    }
+                    ?>
+                    <div class="w-full bg-black rounded flex justify-center items-center overflow-hidden relative"
+                        style="height: 420px;">
+                        <button onclick="navSlide(-1)"
+                            class="absolute left-8 z-10 text-white/70 hover:text-white text-3xl focus:outline-none transition-colors"
+                            aria-label="Previous image">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <img id="mainImage" src="<?= htmlspecialchars($mainImg) ?>" alt="Foto Utama"
+                            class="w-full h-full object-contain">
+                        <button onclick="navSlide(1)"
+                            class="absolute right-8 z-10 text-white/70 hover:text-white text-3xl focus:outline-none transition-colors"
+                            aria-label="Next image">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+
+                    <div class="mt-3 flex gap-2 overflow-x-auto pb-1" id="thumbWrapper">
+                        <div
+                            class="thumb-item w-20 h-20 border-2 border-emerald-600 rounded overflow-hidden flex-shrink-0 cursor-pointer transition-all">
+                            <img class="detail-thumb-img w-full h-full object-cover"
+                                src="<?= htmlspecialchars($mainImg) ?>" alt="thumb-main">
+                        </div>
+                        <?php foreach($galleryThumbs as $g): ?>
+                        <div
+                            class="thumb-item w-20 h-20 border border-slate-200 rounded overflow-hidden flex-shrink-0 cursor-pointer transition-all hover:border-emerald-500">
+                            <img class="detail-thumb-img w-full h-full object-cover" src="<?= htmlspecialchars($g) ?>"
+                                alt="thumb">
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
+                <!-- BALOK DESKRIPSI -->
+                <div class="bg-white border border-slate-200 rounded-md p-6 shadow-sm">
+                    <h2 class="text-xl font-bold text-[#002f34] border-b border-slate-100 pb-3 mb-4">Detail Informasi
+                    </h2>
+                    <div class="grid grid-cols-2 gap-y-4 gap-x-6 text-sm">
+                        <div>
+                            <span class="text-slate-400 block text-xs">Nama Kelompok</span>
+                            <span
+                                class="font-medium text-slate-800 text-base"><?= htmlspecialchars($poktan['nama_kelompok']) ?></span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-xs">Nama Ketua</span>
+                            <span
+                                class="font-medium text-slate-800 text-base"><?= htmlspecialchars($poktan['nama_ketua']) ?></span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-xs">Wilayah Kecamatan</span>
+                            <span class="font-medium text-slate-800 text-base">Kec.
+                                <?= htmlspecialchars($poktan['kecamatan']) ?></span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-xs">Kapasitas Anggota</span>
+                            <span
+                                class="font-medium text-emerald-700 text-base"><?= intval($poktan['jumlah_anggota'] ?? 0) ?>
+                                Anggota </span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block text-xs">Total Riwayat Sewa Jasa</span>
+                            <span class="font-semibold text-emerald-700 text-base"><?= $total_booking ?> Kali</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BALOK LIPAT ANGGOTA -->
+                <div class="bg-white border border-slate-200 rounded-md p-6 shadow-sm">
+                    <button id="daftarAnggotaBtn" aria-expanded="false" onclick="toggleAnggota()"
+                        class="w-full flex items-center justify-between focus:outline-none">
+                        <h2 class="text-lg font-bold text-[#002f34]">Daftar Anggota Tani Terintegrasi</h2>
+                        <i class="fa fa-chevron-down ui-transition text-slate-400" style="transform:rotate(0deg);"></i>
+                    </button>
+                    <div id="daftarAnggotaList" class="mt-4 hidden">
+                        <?php
+                        if(!empty($poktan['daftar_nama_petani'])) {
+                            $list_nama = explode(',', $poktan['daftar_nama_petani']);
+                            echo '<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">';
+                            $no = 1;
+                            foreach($list_nama as $nama_petani) {
+                                echo '<div class="flex items-center gap-2 border border-slate-100 bg-slate-50/70 p-2.5 rounded shadow-sm text-xs md:text-sm">';
+                                echo '<span class="text-slate-400 font-semibold">' . $no++ . '.</span>';
+                                echo '<span class="text-slate-700 font-medium truncate">' . htmlspecialchars(trim($nama_petani)) . '</span>';
+                                echo '</div>';
                             }
+                            echo '</div>';
+                        } else {
+                            echo '<div class="text-slate-400 italic text-sm py-1">Belum ada daftar nama petani terintegrasi.</div>';
                         }
                         ?>
-                        <div style="width:100%; height:450px;">
-                            <img id="mainImage" src="<?= htmlspecialchars($mainImg) ?>" alt="Foto Kelompok"
-                                style="width:450px; height:450px; max-width:100%; object-fit:cover; object-position:center; display:block;">
-                        </div>
-                        <?php if(!empty($galleryThumbs)): ?>
-                        <?php $thumbs = array_slice($galleryThumbs, 0, 3); ?>
-                        <div class="mt-3 grid grid-cols-3 gap-2">
-                            <?php foreach($thumbs as $g): ?>
-                            <div style="width:100%; padding-top:100%; position:relative; overflow:hidden; ">
-                                <img class="detail-thumb-img" src="<?= htmlspecialchars($g) ?>" alt="thumb"
-                                    style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; cursor:pointer;">
-                            </div>
-                            <?php endforeach; ?>
-                        </div>
-                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <!-- BALOK LOKASI MAPS -->
+                <div class="bg-white border border-slate-200 rounded-md p-6 shadow-sm">
+                    <h2 class="text-lg font-bold text-[#002f34] mb-3">Lokasi Pemetaan Kelompok</h2>
+                    <div id="map" class="w-full h-64 border border-slate-200 rounded z-10 shadow-inner"></div>
+                </div>
+            </div>
+
+            <!-- KOLOM KANAN (SIDEBAR) -->
+            <div class="space-y-4 lg:sticky lg:top-40">
+                <div class="bg-white border border-slate-200 rounded-md p-6 shadow-sm">
+                    <?php if (!empty($poktan['harga_sewa'])): ?>
+                    <div class="flex items-baseline mb-1">
+                        <span class="text-3xl font-black text-[#002f34]">Rp
+                            <?= number_format(intval($poktan['harga_sewa']), 0, ',', '.') ?></span>
+                        <span class="text-xs text-slate-400 ml-1">/ hari</span>
+                    </div>
+                    <?php endif; ?>
+
+                    <h1 class="text-base font-semibold text-slate-700 leading-snug line-clamp-2 mb-4">
+                        <?= htmlspecialchars($poktan['nama_kelompok']) ?></h1>
+
+                    <div class="text-slate-400 text-xs flex justify-between border-t border-slate-100 pt-3 mb-5">
+                        <span><i class="fas fa-map-marker-alt mr-1"></i>Kec.
+                            <?= htmlspecialchars($poktan['kecamatan']) ?>, Pandeglang</span>
+                        <span>Aktif</span>
                     </div>
 
-                    <!-- Right: Details -->
-                    <div class="md:flex-1 w-full">
-                        <div class="mb-4">
-                            <h1 class="text-lg md:text-3xl font-semibold text-slate-900">
-                                <?= htmlspecialchars($poktan['nama_kelompok']) ?></h1>
-                            <p class="text-sm text-slate-500 mt-1">Kecamatan
-                                <?= htmlspecialchars($poktan['kecamatan']) ?></p>
-                            <?php if (!empty($poktan['harga_sewa'])): ?>
-                            <div class="mt-2">
-                                <span class="text-green-700  text-xl md:text-3xl font-extrabold">Rp
-                                    <?= number_format(intval($poktan['harga_sewa']), 0, ',', '.') ?></span>
-                                <span class="text-sm text-black ">/ hari</span>
-                            </div>
-                            <?php endif; ?>
-                        </div>
+                    <?php
+                        $owner_id = intval($poktan['user_id'] ?? 0);
+                        $current_user_id = isset($_SESSION['id']) ? intval($_SESSION['id']) : 0;
+                        $current_role = $_SESSION['role'] ?? null;
+                        $is_owner = ($current_user_id > 0 && $owner_id > 0 && $current_user_id === $owner_id);
+                        $chat_target = $owner_id > 0 ? $owner_id : $poktan['id'];
+                    ?>
 
-                        <div class="grid grid-cols-1 gap-2 text-sm">
-                            <div class="py-2 px-3">
-                                <div>
-                                    <div class="text-slate-700 text-xs md:text-sm">Nama Ketua Kelompok</div>
-                                    <div class="font-medium text-slate-900 md:text-base">
-                                        <?= htmlspecialchars($poktan['nama_ketua']) ?></div>
-
-                                    <div class="text-slate-700 text-xs md:text-sm py-2">Jumlah Anggota</div>
-                                    <div class="font-medium text-slate-900 md:text-base">
-                                        <?= intval($poktan['jumlah_anggota'] ?? 0) ?> Petani</div>
-                                </div>
-                            </div>
-
-                            <div class=" px-3">
-                                <div>
-                                    <div class="text-slate-700 text-xs md:text-sm">Pernah dibooking</div>
-                                    <div class="font-medium text-emerald-800 inline-block md:text-base">
-                                        <?= $total_booking ?> Kali</div>
-                                </div>
-                            </div>
-
-                            <!-- Full width: Daftar Anggota (collapsible) -->
-                            <div class="border border-slate-200 bg-green-50 py-2 px-3 ">
-                                <button id="daftarAnggotaBtn" aria-expanded="false" onclick="toggleAnggota()"
-                                    class="w-full flex items-center justify-between gap-3 focus:outline-none">
-                                    <div class="text-slate-700 text-xs md:text-sm mb-0 font-bold text-left">
-                                        Daftar Anggota Petani
-                                    </div>
-                                    <div class="text-slate-700 text-xs md:text-sm">
-                                        <i class="fa fa-chevron-down ui-transition" aria-hidden="true"
-                                            style="transform:rotate(0deg);"></i>
-                                    </div>
-                                </button>
-
-                                <div id="daftarAnggotaList"
-                                    class="text-slate-700 leading-relaxed text-sm md:text-base mt-3 hidden"
-                                    aria-hidden="true">
-                                    <?php
-        if(!empty($poktan['daftar_nama_petani'])) {
-            $list_nama = explode(',', $poktan['daftar_nama_petani']);
-            
-            // Grid container: 1 kolom di HP, otomatis max 3 kolom di layar sedang/besar
-            echo '<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">';
-            
-            $no = 1;
-            foreach($list_nama as $nama_petani) {
-                echo '<div class="flex items-center gap-2 border border-slate-300 bg-white p-2  shadow-sm text-xs md:text-sm">';
-                // Penomoran manual karena tidak pakai <ol> lagi
-                echo '<span class="text-slate-400 font-medium text-xs">' . $no++ . '.</span>';
-                echo '<span class="text-slate-700 font-medium truncate">' . htmlspecialchars(trim($nama_petani)) . '</span>';
-                echo '</div>';
-            }
-            
-            echo '</div>';
-        } else {
-            echo '<div class="text-slate-400 italic text-sm py-1">Belum ada daftar nama petani terintegrasi.</div>';
-        }
-        ?>
-                                </div>
-                            </div>
-
-                            <div class="border border-slate-200  p-3">
-                                <div class="text-slate-400 text-xs mb-2">Lokasi</div>
-                                <div id="map" class="w-full h-40  border border-slate-200 z-10"></div>
-                            </div>
-
-                            <?php
-                                $owner_id = intval($poktan['user_id'] ?? 0);
-                                $current_user_id = isset($_SESSION['id']) ? intval($_SESSION['id']) : 0;
-                                $current_role = $_SESSION['role'] ?? null;
-                                $is_owner = ($current_user_id > 0 && $owner_id > 0 && $current_user_id === $owner_id);
-                                $chat_target = $owner_id > 0 ? $owner_id : $poktan['id'];
-                            ?>
-                            <div class="flex gap-2">
-                                <?php if ($current_role === 'user'): ?>
-                                <a href="booking.php?poktan_id=<?= $poktan['id'] ?>"
-                                    class="bg-[#1a7431] hover:bg-[#1a7431]/90 text-white text-xs px-4 py-2 rounded transition-colors"><i
-                                        class="far fa-calendar-check mr-1.5"></i>Sewa Jasa</a>
-                                <?php elseif ($current_role === 'poktan' && $is_owner): ?>
-                                <!-- Poktan melihat halaman sendiri: tombol tetap terlihat, hover tampilkan overlay larangan -->
-                                <div class="self-disabled">
-                                    <button type="button"
-                                        class="bg-[#1a7431] text-white text-xs px-8 py-4 rounded transition-colors opacity-80"
-                                        aria-disabled="true">
-                                        <i class="far fa-calendar-check mr-1.5"></i>Sewa Jasa
-                                    </button>
-                                    <div class="forbidden-overlay" title="Tidak bisa menyewa diri sendiri"><i
-                                            class="fas fa-ban"></i></div>
-                                </div>
-                                <?php else: ?>
-                                <a href="auth/login_user_poktan.php"
-                                    class="bg-[#1a7431] hover:bg-[#1a7431]/90 text-white text-xs px-8 py-4 rounded transition-colors"><i
-                                        class="far fa-calendar-check mr-1.5"></i>Sewa Jasa</a>
-                                <?php endif; ?>
-
-                                <?php if (isset($_SESSION['id'])): ?>
-                                <?php if ($is_owner): ?>
-                                <!-- Poktan tidak bisa chat ke diri sendiri: tombol tetap terlihat, hover tampilkan overlay larangan -->
-                                <div class="self-disabled">
-                                    <button type="button"
-                                        class="border border-[#1a7431] bg-[#1a7431]/5 text-[#1a7431] text-xs px-8 py-4 rounded transition-colors opacity-80"
-                                        aria-disabled="true">
-                                        <i class="far fa-comments mr-1.5"></i>Chat
-                                    </button>
-                                    <div class="forbidden-overlay" title="Tidak bisa mengirim pesan ke diri sendiri"><i
-                                            class="fas fa-ban"></i></div>
-                                </div>
-                                <?php else: ?>
-                                <a href="chat.php?receiver_id=<?= $chat_target ?>"
-                                    class="border border-[#1a7431] bg-[#1a7431]/5 hover:bg-[#1a7431]/10 text-[#1a7431] text-xs px-8 py-4 rounded transition-colors"><i
-                                        class="far fa-comments mr-1.5"></i>Chat</a>
-                                <?php endif; ?>
-                                <?php else: ?>
-                                <a href="auth/login_user_poktan.php"
-                                    class="border border-[#1a7431] bg-[#1a7431]/5 hover:bg-[#1a7431]/10 text-[#1a7431] text-xs px-8 py-4 rounded transition-colors"><i
-                                        class="far fa-comments mr-1.5"></i>Chat</a>
-                                <?php endif; ?>
-                            </div>
+                    <?php if ($current_role === 'user'): ?>
+                    <a href="booking.php?poktan_id=<?= $poktan['id'] ?>"
+                        class="w-full bg-[#002f34] hover:bg-[#002f34]/90 text-white text-sm font-bold py-3 px-4 rounded flex items-center justify-center gap-2 transition-all shadow-sm">
+                        <i class="far fa-calendar-check text-base"></i> Sewa Jasa Sekarang
+                    </a>
+                    <?php elseif ($current_role === 'poktan' && $is_owner): ?>
+                    <div class="self-disabled">
+                        <button type="button"
+                            class="w-full bg-slate-200 text-slate-400 text-sm font-bold py-3 px-4 rounded flex items-center justify-center gap-2"
+                            disabled>
+                            <i class="far fa-calendar-check text-base"></i> Sewa Jasa Sekarang
+                        </button>
+                        <div class="forbidden-overlay text-xs font-semibold text-slate-500"
+                            title="Tidak bisa menyewa diri sendiri"><i class="fas fa-ban mr-1"></i> Hak Akses Pemilik
                         </div>
                     </div>
+                    <?php else: ?>
+                    <a href="auth/login_user_poktan.php"
+                        class="w-full bg-primary hover:bg-primary/80 text-white text-sm font-bold py-3 px-4 rounded flex items-center justify-center gap-2 transition-all shadow-sm">
+                        <i class="far fa-calendar-check text-base"></i> Sewa Jasa Sekarang
+                    </a>
+                    <?php endif; ?>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-md p-6 shadow-sm">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div>
+                            <span class="text-[11px] text-slate-400 block">Ketua</span>
+                            <h3 class="text-sm font-bold text-[#002f34]"><?= htmlspecialchars($poktan['nama_ketua']) ?>
+                            </h3>
+                        </div>
+                    </div>
+
+                    <?php if (isset($_SESSION['id'])): ?>
+                    <?php if ($is_owner): ?>
+                    <div class="self-disabled">
+                        <button type="button"
+                            class="w-full border-2 border-primary text-primary bg-transparent font-bold py-2.5 px-4 rounded text-xs flex items-center justify-center gap-2"
+                            disabled>
+                            <i class="far fa-comments text-base"></i> Chat Dengan Penjual
+                        </button>
+                        <div class="forbidden-overlay text-xs font-semibold text-slate-500"><i
+                                class="fas fa-ban mr-1"></i> Ini Akun Anda</div>
+                    </div>
+                    <?php else: ?>
+                    <a href="chat.php?receiver_id=<?= $chat_target ?>"
+                        class="w-full border-2 border-[#002f34] text-[#002f34] bg-white hover:bg-slate-50 font-bold py-2.5 px-4 rounded text-xs flex items-center justify-center gap-2 transition-colors">
+                        <i class="far fa-comments text-base"></i> Chat Dengan Penjual
+                    </a>
+                    <?php endif; ?>
+                    <?php else: ?>
+                    <a href="auth/login_user_poktan.php"
+                        class="w-full border-2 border-green-700 text-green-700 bg-white font-bold py-2.5 px-4 rounded text-xs flex items-center justify-center gap-2 transition-colors">
+                        <i class="far fa-comments text-base"></i> Chat Dengan Penjual
+                    </a>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
 
-        <!-- Recommendations -->
+        <!-- BALOK REKOMENDASI: Menggunakan Struktur Card Premium h-96 Terbaru -->
         <?php if(!empty($recommendations)): ?>
-        <section class="mt-6">
-            <h2 class="text-sm font-semibold text-slate-800 mb-3">Rekomendasi dari wilayah yang sama (Kecamatan
+        <section class="mt-8 border-t border-slate-200 pt-6">
+            <h2 class="text-[20px] font-bold text-[#002f34] mb-4">Rekomendasi dari wilayah yang sama (Kecamatan
                 <?= htmlspecialchars($kecamatan) ?>)</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-                <?php foreach($recommendations as $rec): ?>
-                <?php
-                    $rFoto = isset($rec['foto_poktan']) ? $rec['foto_poktan'] : 'default.jpg';
-                    $rPath1 = __DIR__ . '/assets/images/poktan/' . $rFoto;
-                    $rPath2 = __DIR__ . '/assets/images/' . $rFoto;
-                    if (file_exists($rPath1)) {
-                        $rImg = 'assets/images/poktan/' . $rFoto;
-                    } elseif (file_exists($rPath2)) {
-                        $rImg = 'assets/images/' . $rFoto;
-                    } else {
-                        $rImg = 'assets/images/default.jpg';
-                    }
+
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                <?php 
+                foreach($recommendations as $rec_item): 
+                    $rFoto = !empty($rec_item['foto_poktan']) ? $rec_item['foto_poktan'] : 'default.jpg';
+                    $imgSrc = file_exists(__DIR__ . '/assets/images/poktan/' . $rFoto) ? 'assets/images/poktan/' . $rFoto : 'assets/images/default.jpg';
                 ?>
-                <a href="detail.php?id=<?= $rec['id'] ?>"
-                    class="block bg-white border border-slate-200 rounded overflow-hidden hover:shadow-md transition-shadow">
-                    <div class="h-36 bg-slate-100 overflow-hidden">
-                        <img src="<?= htmlspecialchars($rImg) ?>" alt="<?= htmlspecialchars($rec['nama_kelompok']) ?>"
+                <article
+                    class="bg-white border border-slate-200 rounded-sm overflow-hidden flex flex-col justify-between h-96 cursor-pointer relative shadow-sm hover:shadow-md transition-shadow"
+                    onclick="window.location.href='detail.php?id=<?= $rec_item['id'] ?>'">
+
+                    <div class="w-full aspect-[4/3] bg-slate-50 overflow-hidden relative">
+                        <img src="<?= htmlspecialchars($imgSrc) ?>" alt="Foto Kelompok"
                             class="w-full h-full object-cover">
-                    </div>
-                    <div class="p-3 text-xs">
-                        <div class="font-medium text-slate-900 truncate"><?= htmlspecialchars($rec['nama_kelompok']) ?>
+                        <?php if(isset($rec_item['jarak'])): ?>
+                        <div
+                            class="absolute top-0 right-0 bg-emerald-600 text-white px-2 py-0.5 text-[9px] font-medium rounded-bl shadow-sm">
+                            <i class="fas fa-location-arrow mr-1"></i><?= number_format($rec_item['jarak'], 1) ?> km
                         </div>
-                        <div class="text-slate-400 text-[11px]">Kecamatan <?= htmlspecialchars($rec['kecamatan']) ?>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="p-3.5 flex-grow flex flex-col justify-between bg-white">
+                        <div class="mb-2">
+                            <h3 class="text-[13px] font-semibold text-slate-800 line-clamp-2 leading-snug mb-1">
+                                <?= htmlspecialchars($rec_item['nama_kelompok']) ?>
+                            </h3>
+                            <p class="text-[10px] text-slate-400 font-medium mb-3">
+                                Kec. <?= htmlspecialchars($rec_item['kecamatan']) ?>
+                            </p>
+
+                            <div
+                                class="flex flex-col gap-1.5 text-[10px] text-slate-500 border-t border-slate-100 pt-2.5">
+                                <span class="flex items-center gap-1.5">
+                                    <i class="fas fa-users text-slate-400 w-3"></i>
+                                    <?= intval($rec_item['jumlah_anggota'] ?? 0) ?> Anggota
+                                </span>
+                                <span class="flex items-center gap-1.5">
+                                    <i class="fas fa-calendar-check text-slate-400 w-3"></i>
+                                    <?= intval($rec_item['total_booking']) ?>x Booking
+                                </span>
+                            </div>
+                        </div>
+
+                        <div
+                            class="pt-2 text-[10px] border-t border-slate-100 flex justify-between items-center bg-white">
+                            <div>
+                                <span class="text-[9px] text-slate-400 block mb-0.5">Tarif Sewa</span>
+                                <span class="text-xs font-semibold text-green-700">
+                                    Rp <?= number_format($rec_item['harga_sewa'] ?? 150000, 0, ',', '.') ?>
+                                    <span class="text-[9px] text-slate-400 font-normal">/ Hari</span>
+                                </span>
+                            </div>
+                            <div class="flex items-center">
+                                <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'user'): ?>
+                                <a href="chat.php?receiver_id=<?= $rec_item['id'] ?>" onclick="event.stopPropagation();"
+                                    class="border border-slate-200 text-slate-600 hover:bg-slate-50 p-1.5 rounded-md text-xs flex items-center justify-center transition-colors"
+                                    aria-label="Chat">
+                                    <i class="far fa-comments"></i>
+                                </a>
+                                <?php endif; ?>
+                            </div>
                         </div>
                     </div>
-                </a>
+                </article>
                 <?php endforeach; ?>
             </div>
         </section>
         <?php endif; ?>
     </main>
 
-    <?php include_once 'footer.php'; ?>
-
-    <!-- LEAFLET MAPS ACTION DISPATCHER -->
     <script>
     document.addEventListener("DOMContentLoaded", function() {
         var map = L.map('map').setView([<?= $lat ?>, <?= $lng ?>], 13);
@@ -584,53 +585,11 @@ if (isset($_SESSION['id'])) {
             .openPopup();
     });
 
-    // Toggle mobile menu
     function toggleMenu() {
         const menu = document.getElementById('mobileMenu');
-        const btn = document.querySelector('.hamburger-btn');
         menu.classList.toggle('active');
-        btn.classList.toggle('active');
     }
 
-    // Close menu when clicking outside
-    document.addEventListener('click', function(event) {
-        const menu = document.getElementById('mobileMenu');
-        const btn = document.querySelector('.hamburger-btn');
-        const isClickInsideMenu = menu.contains(event.target);
-        const isClickInsideBtn = btn.contains(event.target);
-
-        if (!isClickInsideMenu && !isClickInsideBtn && menu.classList.contains('active')) {
-            menu.classList.remove('active');
-            btn.classList.remove('active');
-        }
-    });
-
-    // Close menu when clicking a link
-    document.querySelectorAll('.mobile-menu a').forEach(link => {
-        link.addEventListener('click', function() {
-            const menu = document.getElementById('mobileMenu');
-            const btn = document.querySelector('.hamburger-btn');
-            menu.classList.remove('active');
-            btn.classList.remove('active');
-        });
-    });
-    </script>
-    <script>
-    // Swap main image with clicked thumbnail
-    document.addEventListener('DOMContentLoaded', function() {
-        const main = document.getElementById('mainImage');
-        if (!main) return;
-        document.querySelectorAll('.detail-thumb-img').forEach(thumb => {
-            thumb.addEventListener('click', function() {
-                const tmp = main.src;
-                main.src = this.src;
-                this.src = tmp;
-            });
-        });
-    });
-    </script>
-    <script>
-    // Toggle Daftar Anggota visibility
     function toggleAnggota() {
         const btn = document.getElementById('daftarAnggotaBtn');
         const list = document.getElementById('daftarAnggotaList');
@@ -638,16 +597,72 @@ if (isset($_SESSION['id'])) {
         const expanded = btn.getAttribute('aria-expanded') === 'true';
         if (expanded) {
             list.classList.add('hidden');
-            list.setAttribute('aria-hidden', 'true');
             btn.setAttribute('aria-expanded', 'false');
             if (icon) icon.style.transform = 'rotate(0deg)';
         } else {
             list.classList.remove('hidden');
-            list.setAttribute('aria-hidden', 'false');
             btn.setAttribute('aria-expanded', 'true');
             if (icon) icon.style.transform = 'rotate(180deg)';
         }
     }
+
+    let currentImgIndex = 0;
+    const imageList = [];
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const mainImgElem = document.getElementById('mainImage');
+        const thumbNodes = document.querySelectorAll('.detail-thumb-img');
+        const thumbItems = document.querySelectorAll('.thumb-item');
+
+        if (!mainImgElem || thumbNodes.length === 0) return;
+
+        thumbNodes.forEach(img => {
+            imageList.push(img.src);
+        });
+
+        window.changeImage = function(index) {
+            if (index < 0 || index >= imageList.length) return;
+            currentImgIndex = index;
+
+            mainImgElem.style.opacity = '0';
+            setTimeout(() => {
+                mainImgElem.src = imageList[currentImgIndex];
+                mainImgElem.style.opacity = '1';
+            }, 150);
+
+            thumbItems.forEach((item, idx) => {
+                if (idx === currentImgIndex) {
+                    item.classList.add('border-emerald-600', 'border-2');
+                    item.classList.remove('border-slate-200');
+                    item.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'nearest',
+                        inline: 'center'
+                    });
+                } else {
+                    item.classList.remove('border-emerald-600', 'border-2');
+                    item.classList.add('border-slate-200');
+                }
+            });
+        };
+
+        thumbItems.forEach((thumb, idx) => {
+            thumb.removeAttribute('onclick');
+            thumb.addEventListener('click', function() {
+                changeImage(idx);
+            });
+        });
+
+        window.navSlide = function(direction) {
+            let nextIndex = currentImgIndex + direction;
+            if (nextIndex >= imageList.length) {
+                nextIndex = 0;
+            } else if (nextIndex < 0) {
+                nextIndex = imageList.length - 1;
+            }
+            changeImage(nextIndex);
+        };
+    });
     </script>
 </body>
 

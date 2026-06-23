@@ -1,0 +1,152 @@
+/* ==========================================================================
+   CUSTOM STYLES & ANIMATIONS (Font: Roboto)
+   ========================================================================== */
+
+/* Import font Roboto dari Google Fonts */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+
+body {
+    font-family: 'Roboto', sans-serif;
+}
+
+.ui-transition {
+    transition: all 0.2s ease-in-out;
+}
+
+.bg-primary {
+    background-color: #1a7431;
+}
+
+.bg-search-green {
+    background-color: #114e20;
+}
+
+/* Shimmer Skeleton Loader */
+@keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+.shimmer-bg {
+    background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite linear;
+}
+
+/* Custom Dropdown UI (Ref: contoh dropdown.png) */
+.dropdown-container {
+    position: relative;
+    width: 240px; 
+}
+
+.dropdown-menu-custom {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%; 
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    z-index: 999;
+    overflow: hidden;
+}
+
+/* Tampil instan tanpa efek delay pada box menunya */
+.dropdown-menu-custom.show {
+    display: block !important;
+}
+
+.dropdown-item-custom {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.dropdown-item-custom:hover {
+    background-color: #f8fafc;
+}
+
+/* Hamburger Menu Mobile */
+.mobile-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: white;
+    min-width: 200px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0;
+    z-index: 100;
+    border: 1px solid #e5e7eb;
+}
+
+.mobile-menu.active {
+    display: block;
+}
+
+.mobile-menu a {
+    display: block;
+    padding: 0.75rem 1.5rem;
+    color: #1f2937;
+    font-weight: 500;
+    font-size: 0.875rem;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.hamburger-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 30px;
+    height: 30px;
+    justify-content: center;
+    align-items: center;
+}
+
+.hamburger-btn span {
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: white;
+    border-radius: 2px;
+    transition: all 0.3s ease;
+}
+
+.hamburger-btn.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+.hamburger-btn.active span:nth-child(2) { opacity: 0; }
+.hamburger-btn.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+/* Spin animasi lambat 0.7s khusus indikator GPS */
+.gps-loading-spin {
+    animation: fa-spin 0.7s infinite linear !important;
+}
+
+/* Responsive Breakpoints Break */
+@media (max-width: 768px) {
+    .hide-mobile { display: none !important; }
+    .show-mobile { display: block !important; }
+    .mobile-nav-actions { display: flex !important; align-items: center; gap: 0.75rem; }
+    .desktop-nav-actions { display: none !important; }
+    .logo-container { display: none !important; }
+    .mobile-only-search { display: block !important; }
+    .desktop-search { display: none !important; }
+}
+
+@media (min-width: 769px) {
+    .show-mobile { display: none !important; }
+    .mobile-nav-actions { display: none !important; }
+    .desktop-nav-actions { display: flex !important; }
+    .logo-container { display: block !important; }
+    .mobile-only-search { display: none !important; }
+    .desktop-search { display: block !important; }
+}
