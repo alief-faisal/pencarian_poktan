@@ -50,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <div class="bg-white p-6 rounded-lg border border-slate-200 w-full max-w-sm shadow-sm">
         <div class="text-center mb-6">
             <h2 class="text-base font-medium text-slate-900 tracking-tight">Login Pengguna</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Masuk ke sistem Sipoktan</p>
+            <p class="text-xs text-slate-400 mt-0.5">Login Dulu Cuy</p>
         </div>
 
         <?php if(isset($_GET['status']) && $_GET['status'] == 'registered'): ?>
@@ -65,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         <form method="POST" class="space-y-4 text-xs">
             <div>
                 <label class="block text-slate-500 mb-1">Alamat Email</label>
-                <input type="email" name="email" required placeholder="name@domain.com"
+                <input type="email" name="email" required placeholder="Masukkan email Lo"
                     class="w-full px-3 py-2 border border-slate-300 rounded focus:outline-none focus:border-emerald-600">
             </div>
             <div>

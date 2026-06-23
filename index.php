@@ -47,7 +47,7 @@ if (count($rekomendasi_tags) < 3) {
     }
 }
 
-// Modifikasi Query untuk mendeteksi Jarak Terdekat jika lat & lng tersedia
+//  Jarak Terdekat 
 if ($lat !== null && $lng !== null) {
     // Haversine formula
     $query_sql = "SELECT *, (6371 * acos(cos(radians($lat)) * cos(radians(latitude)) * cos(radians(longitude) - radians($lng)) + sin(radians($lat)) * sin(radians(latitude)))) AS jarak FROM kelompok_tani WHERE 1=1";
@@ -74,7 +74,7 @@ $poktan_list = query($query_sql);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sipoktan Pandeglang</title>
+    <title>Pencarian Kelompok Tani</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -364,27 +364,6 @@ $poktan_list = query($query_sql);
                                     <?php endif; ?>
                                 </optgroup>
 
-                                <!-- Group: LOKASI TERKINI (3 kecamatan populer) -->
-                                <optgroup label="LOKASI TERKINI">
-                                    <?php 
-                                    $top_kecamatan_names = [];
-                                    foreach($top_kecamatan as $tk) {
-                                        $top_kecamatan_names[] = $tk['kecamatan'];
-                                    }
-                                    // Tambahkan beberapa kecamatan populer jika kurang dari 3
-                                    $popular_kecamatan = ['Pagelaran', 'Pandeglang', 'Labuan'];
-                                    $display_kecamatan = array_unique(array_merge($top_kecamatan_names, $popular_kecamatan));
-                                    $display_kecamatan = array_slice($display_kecamatan, 0, 3);
-                                    
-                                    foreach($display_kecamatan as $kec_populer):
-                                    ?>
-                                    <option value="<?= htmlspecialchars($kec_populer) ?>"
-                                        <?= $kecamatan_filter == $kec_populer ? 'selected' : '' ?>>
-                                        <?= htmlspecialchars($kec_populer) ?>
-                                    </option>
-                                    <?php endforeach; ?>
-                                </optgroup>
-
                                 <!-- Group: Semua Kecamatan -->
                                 <optgroup label="Semua Kecamatan">
                                     <?php foreach($kecamatan_pandeglang as $kec): ?>
@@ -417,8 +396,7 @@ $poktan_list = query($query_sql);
 
                     <div class="hidden md:flex items-center gap-3 text-[11px] text-white/90 mt-2 px-1 truncate">
                         <?php foreach($rekomendasi_tags as $tag): ?>
-                        <a href="<?= $tag['url'] ?>"
-                            class="hover:text-amber-200 underline decoration-white/20"><?= htmlspecialchars($tag['label']) ?></a>
+
                         <?php endforeach; ?>
                     </div>
                 </div>
@@ -493,85 +471,114 @@ $poktan_list = query($query_sql);
         </div>
     </nav>
 
-    <!-- HERO BANNER -->
+
+    <!-- BANNER -->
     <header class="max-w-7xl mx-auto px-4 w-full mt-4">
-        <div class="relative w-full h-[150px] md:h-[280px] rounded-sm overflow-hidden shadow-sm">
-            <img src="assets/images/banner.jpg" alt="Banner" class="w-full h-full object-cover">
-            <div
-                class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex flex-col justify-end p-4 text-white">
-                <h1 class="text-sm md:text-lg font-bold mb-0.5">Kemitraan Penanganan Lahan Profesional Pandeglang</h1>
-                <p class="text-[10px] md:text-xs text-slate-200 opacity-90 max-w-lg">Cari kelompok tani terpercaya untuk
-                    manajemen pembajakan tanah dan irigasi.</p>
+        <div class="grid grid-cols-3 gap-1.5 w-full">
+
+            <a href="auth/register_choose.php"
+                class="block col-span-2 relative h-[140px] sm:h-[200px] md:h-[280px] rounded-sm overflow-hidden shadow-sm group">
+                <img src="assets/images/banner1.png" alt="Banner Utama" class="w-full h-full object-cover">
+
+                <span
+                    class="absolute bottom-3 right-3 bg-white text-black font-semibold text-xs sm:text-sm px-4 py-2 rounded-md shadow-md group-hover:bg-gray-100 transition duration-300">
+                    Bergabung
+                </span>
+            </a>
+
+            <div class="grid grid-rows-2 gap-1.5 h-[140px] sm:h-[200px] md:h-[280px]">
+                <a href="#" class="block relative rounded-sm overflow-hidden shadow-sm h-full">
+                    <img src="assets/images/banner2.png" alt="Banner Kanan Atas" class="w-full h-full object-cover">
+                </a>
+
+                <a href="#" class="block relative rounded-sm overflow-hidden shadow-sm h-full">
+                    <img src="assets/images/banner3.png" alt="Banner Kanan Bawah" class="w-full h-full object-cover">
+                </a>
             </div>
+
         </div>
     </header>
-
     <!-- CONTENT BODY -->
     <main class="flex-grow max-w-7xl mx-auto px-4 py-5 w-full">
 
-        <!-- MENU GRID DENGAN GREEN OPACITY RENDAH -->
         <div class="bg-white pt-5 pb-5 px-4 rounded-sm shadow-sm border border-slate-200 mb-5">
             <div class="grid grid-cols-4 md:grid-cols-8 gap-y-6 gap-x-2 text-center">
-                <a href="#" class="group flex flex-col items-center gap-2 hover:-translate-y-1 ui-transition">
+                <a href="#" class="group flex flex-col items-center gap-2 ui-transition">
                     <div
-                        class="w-12 h-12 md:w-14 md:h-14 menu-green-bg text-emerald-700 rounded-2xl flex items-center justify-center transition-colors border border-emerald-200/50 shadow-sm">
-                        <i class="fas fa-tractor text-xl md:text-2xl"></i>
+                        class="w-14 h-14 md:w-16 md:h-16 bg-white border border-slate-200 rounded-2xl flex items-center justify-center transition-colors shadow-sm group-hover:border-primary">
+                        <img src="assets/images/icons/ikon1.png" alt="Sewa Traktor"
+                            class="w-8 h-8 md:w-10 md:h-10 object-contain">
                     </div>
                     <span class="text-[10px] md:text-xs font-medium text-slate-700 leading-tight">Sewa Traktor</span>
                 </a>
-                <a href="#" class="group flex flex-col items-center gap-2 hover:-translate-y-1 ui-transition">
+
+                <a href="#" class="group flex flex-col items-center gap-2 ui-transition">
                     <div
-                        class="w-12 h-12 md:w-14 md:h-14 menu-green-bg text-emerald-700 rounded-2xl flex items-center justify-center transition-colors border border-emerald-200/50 shadow-sm">
-                        <i class="fas fa-industry text-xl md:text-2xl"></i>
+                        class="w-14 h-14 md:w-16 md:h-16 bg-white border border-slate-200 rounded-2xl flex items-center justify-center transition-colors shadow-sm group-hover:border-primary">
+                        <img src="assets/images/icons/ikon2.png" alt="Penggilingan Gabah"
+                            class="w-8 h-8 md:w-10 md:h-10 object-contain">
                     </div>
                     <span class="text-[10px] md:text-xs font-medium text-slate-700 leading-tight">Penggilingan
                         Gabah</span>
                 </a>
-                <a href="#" class="group flex flex-col items-center gap-2 hover:-translate-y-1 ui-transition">
+
+                <a href="#" class="group flex flex-col items-center gap-2 ui-transition">
                     <div
-                        class="w-12 h-12 md:w-14 md:h-14 menu-green-bg text-emerald-700 rounded-2xl flex items-center justify-center transition-colors border border-emerald-200/50 shadow-sm">
-                        <i class="fas fa-seedling text-xl md:text-2xl"></i>
+                        class="w-14 h-14 md:w-16 md:h-16 bg-white border border-slate-200 rounded-2xl flex items-center justify-center transition-colors shadow-sm group-hover:border-primary">
+                        <img src="assets/images/icons/ikon3.png" alt="Bibit Padi"
+                            class="w-8 h-8 md:w-10 md:h-10 object-contain">
                     </div>
                     <span class="text-[10px] md:text-xs font-medium text-slate-700 leading-tight">Bibit Padi</span>
                 </a>
-                <a href="#" class="group flex flex-col items-center gap-2 hover:-translate-y-1 ui-transition">
+
+                <a href="#" class="group flex flex-col items-center gap-2 ui-transition">
                     <div
-                        class="w-12 h-12 md:w-14 md:h-14 menu-green-bg text-emerald-700 rounded-2xl flex items-center justify-center transition-colors border border-emerald-200/50 shadow-sm">
-                        <i class="fas fa-flask text-xl md:text-2xl"></i>
+                        class="w-14 h-14 md:w-16 md:h-16 bg-white border border-slate-200 rounded-2xl flex items-center justify-center transition-colors shadow-sm group-hover:border-primary">
+                        <img src="assets/images/icons/ikon4.png" alt="Obat & Pupuk"
+                            class="w-8 h-8 md:w-10 md:h-10 object-contain">
                     </div>
                     <span class="text-[10px] md:text-xs font-medium text-slate-700 leading-tight">Obat & Pupuk</span>
                 </a>
-                <a href="#" class="group flex flex-col items-center gap-2 hover:-translate-y-1 ui-transition">
+
+                <a href="#" class="group flex flex-col items-center gap-2 ui-transition">
                     <div
-                        class="w-12 h-12 md:w-14 md:h-14 menu-green-bg text-emerald-700 rounded-2xl flex items-center justify-center transition-colors border border-emerald-200/50 shadow-sm">
-                        <i class="fas fa-water text-xl md:text-2xl"></i>
+                        class="w-14 h-14 md:w-16 md:h-16 bg-white border border-slate-200 rounded-2xl flex items-center justify-center transition-colors shadow-sm group-hover:border-primary">
+                        <img src="assets/images/icons/ikon5.png" alt="Irigasi Air"
+                            class="w-8 h-8 md:w-10 md:h-10 object-contain">
                     </div>
-                    <span class="text-[10px] md:text-xs font-medium text-slate-700 leading-tight">Irigasi Air</span>
+                    <span class="text-[10px] md:text-xs font-medium text-slate-700 leading-tight">Petani
+                        Perorangan</span>
                 </a>
-                <a href="#" class="group flex flex-col items-center gap-2 hover:-translate-y-1 ui-transition">
+
+                <a href="#" class="group flex flex-col items-center gap-2 ui-transition">
                     <div
-                        class="w-12 h-12 md:w-14 md:h-14 menu-green-bg text-emerald-700 rounded-2xl flex items-center justify-center transition-colors border border-emerald-200/50 shadow-sm">
-                        <i class="fas fa-sickle text-xl md:text-2xl"></i>
+                        class="w-14 h-14 md:w-16 md:h-16 bg-white border border-slate-200 rounded-2xl flex items-center justify-center transition-colors shadow-sm group-hover:border-primary">
+                        <img src="assets/images/icons/ikon6.png" alt="Jasa Panen"
+                            class="w-8 h-8 md:w-10 md:h-10 object-contain">
                     </div>
-                    <span class="text-[10px] md:text-xs font-medium text-slate-700 leading-tight">Jasa Panen</span>
+                    <span class="text-[10px] md:text-xs font-medium text-slate-700 leading-tight">Sektor
+                        Pertanian</span>
                 </a>
-                <a href="#" class="group flex flex-col items-center gap-2 hover:-translate-y-1 ui-transition">
+
+                <a href="#" class="group flex flex-col items-center gap-2 ui-transition">
                     <div
-                        class="w-12 h-12 md:w-14 md:h-14 menu-green-bg text-emerald-700 rounded-2xl flex items-center justify-center transition-colors border border-emerald-200/50 shadow-sm">
-                        <i class="fas fa-users text-xl md:text-2xl"></i>
+                        class="w-14 h-14 md:w-16 md:h-16 bg-white border border-slate-200 rounded-2xl flex items-center justify-center transition-colors shadow-sm group-hover:border-primary">
+                        <img src="assets/images/icons/ikon7.png" alt="Penyuluhan"
+                            class="w-8 h-8 md:w-10 md:h-10 object-contain">
                     </div>
                     <span class="text-[10px] md:text-xs font-medium text-slate-700 leading-tight">Penyuluhan</span>
                 </a>
-                <a href="index.php" class="group flex flex-col items-center gap-2 hover:-translate-y-1 ui-transition">
+
+                <a href="index.php" class="group flex flex-col items-center gap-2 ui-transition">
                     <div
-                        class="w-12 h-12 md:w-14 md:h-14 menu-green-bg text-emerald-700 rounded-2xl flex items-center justify-center transition-colors border border-emerald-200/50 shadow-sm">
-                        <i class="fas fa-bars text-xl md:text-2xl"></i>
+                        class="w-14 h-14 md:w-16 md:h-16 bg-white border border-slate-200 rounded-2xl flex items-center justify-center transition-colors shadow-sm group-hover:border-primary">
+                        <img src="assets/images/icons/ikon8.png" alt="Semua Menu"
+                            class="w-8 h-8 md:w-10 md:h-10 object-contain">
                     </div>
                     <span class="text-[10px] md:text-xs font-medium text-slate-700 leading-tight">Semua Menu</span>
                 </a>
             </div>
         </div>
-
         <!-- Shimmer Skeleton -->
         <div id="skeletonContainer" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
             <?php for($i = 0; $i < 4; $i++): ?>
@@ -695,7 +702,7 @@ $poktan_list = query($query_sql);
         if (this.value === 'terdekat') {
             e.preventDefault();
             // Ubah teks sementara untuk indikator loading
-            this.options[this.selectedIndex].text = '⏳ Mencari...';
+            this.options[this.selectedIndex].text = 'Mencari...';
             getLocation();
         } else {
             // Submit form biasa jika pilih kecamatan normal
@@ -768,7 +775,7 @@ $poktan_list = query($query_sql);
                                 <span class="text-[10px] text-slate-500 mt-0.5 inline-block"><i class="fas fa-map-marker-alt mr-1"></i>Kec. ${item.kecamatan}</span>
                             </div>
                             <div class="text-right whitespace-nowrap pl-3">
-                                <span class="text-xs font-bold text-emerald-600 block">Rp ${harga}</span>
+                                <span class="text-xs font-bold text-primary block">Rp ${harga}</span>
                             </div>
                         </div>
                     `;
