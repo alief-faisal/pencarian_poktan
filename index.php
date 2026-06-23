@@ -9,7 +9,7 @@ $lng = (isset($_GET['lng']) && $_GET['lng'] !== '') ? (float)$_GET['lng'] : null
 
 $kecamatan_pandeglang = ['Angsana','Banjar','Bojong','Cadasari','Carita','Cibaliung','Cibitung','Cigeulis','Cikedal','Cikeusik','Cimanggu','Cimanuk','Cipeucang','Cisata','Jiput','Kaduhejo','Karang Tanjung','Koroncong','Labuan','Majasari','Mandalawangi','Mekarjaya','Menes','Munjul','Pagelaran','Pandeglang','Panimbang','Patia','Picung','Pulosari','Saketi','Sindangresmi','Sobang','Sukaresmi','Sumur'];
 
-// prepared statement controller dengan join tabel bookings untuk sinkronisasi data riil
+// prepared statement 
 $params = [];
 $types = "";
 
@@ -140,7 +140,7 @@ include_once 'components/header.php';
                     class="w-14 h-14 md:w-16 md:h-16 bg-white border border-slate-200 rounded-2xl flex items-center justify-center shadow-sm group-hover:border-primary">
                     <img src="assets/images/icons/ikon4.png" alt="" class="w-8 h-8 object-contain">
                 </div>
-                <span class="text-[10px] md:text-xs font-medium text-slate-700">Pupuk Organik</span>
+                <span class="text-[10px] md:text-xs font-medium text-slate-700">Pupuk & Obat</span>
             </a>
             <a href="#" class="group flex flex-col items-center gap-2 ui-transition">
                 <div
@@ -154,26 +154,26 @@ include_once 'components/header.php';
                     class="w-14 h-14 md:w-16 md:h-16 bg-white border border-slate-200 rounded-2xl flex items-center justify-center shadow-sm group-hover:border-primary">
                     <img src="assets/images/icons/ikon6.png" alt="" class="w-8 h-8 object-contain">
                 </div>
-                <span class="text-[10px] md:text-xs font-medium text-slate-700">Sektor Lahan</span>
+                <span class="text-[10px] md:text-xs font-medium text-slate-700">Poktan Sekitar</span>
             </a>
             <a href="#" class="group flex flex-col items-center gap-2 ui-transition">
                 <div
                     class="w-14 h-14 md:w-16 md:h-16 bg-white border border-slate-200 rounded-2xl flex items-center justify-center shadow-sm group-hover:border-primary">
                     <img src="assets/images/icons/ikon7.png" alt="" class="w-8 h-8 object-contain">
                 </div>
-                <span class="text-[10px] md:text-xs font-medium text-slate-700">E-Penyuluhan</span>
+                <span class="text-[10px] md:text-xs font-medium text-slate-700">Penyuluhan</span>
             </a>
             <a href="index.php" class="group flex flex-col items-center gap-2 ui-transition">
                 <div
                     class="w-14 h-14 md:w-16 md:h-16 bg-white border border-slate-200 rounded-2xl flex items-center justify-center shadow-sm group-hover:border-primary">
                     <img src="assets/images/icons/ikon8.png" alt="" class="w-8 h-8 object-contain">
                 </div>
-                <span class="text-[10px] md:text-xs font-medium text-slate-700">Tempat Jemur</span>
+                <span class="text-[10px] md:text-xs font-medium text-slate-700">Lahan Jemur</span>
             </a>
         </div>
     </section>
 
-    <!-- Area Skeleton Loader Dinamis -->
+    <!-- Area Skeleton Loader -->
     <section id="skeletonContainer" class="space-y-6">
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
             <?php for($i = 0; $i < $skeleton_count; $i++): ?>
@@ -219,7 +219,7 @@ include_once 'components/header.php';
         </div>
         <?php else: ?>
 
-        <!-- GRID 1: Baris Pertama (Tinggi h-96) -->
+        <!-- GRID 1: Baris Pertama  -->
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
             <?php 
             $first_chunk = array_slice($poktan_list, 0, 12);
@@ -260,7 +260,7 @@ include_once 'components/header.php';
                                 <?= $poktan['jumlah_anggota'] ?> Anggota</span>
                             <span class="flex items-center gap-1.5"><i
                                     class="fas fa-calendar-check text-slate-400 w-3"></i>
-                                <?= $poktan['total_booking'] ?>x Booking</span>
+                                <?= $poktan['total_booking'] ?>x Order</span>
                         </div>
                     </div>
 
@@ -327,7 +327,7 @@ include_once 'components/header.php';
                             <span class="flex items-center gap-1"><i class="fas fa-users text-slate-400"></i>
                                 <?= $big_poktan['jumlah_anggota'] ?> Anggota</span>
                             <span class="flex items-center gap-1"><i class="fas fa-calendar-check text-slate-400"></i>
-                                <?= $big_poktan['total_booking'] ?> Total Booking</span>
+                                <?= $big_poktan['total_booking'] ?>x Order</span>
                         </div>
                     </div>
                     <!-- Footer Card Besar dibuat full-width agar tarif tidak turun ke bawah -->
@@ -378,7 +378,7 @@ include_once 'components/header.php';
                                 <?= $poktan['jumlah_anggota'] ?> Anggota</span>
                             <span class="flex items-center gap-1.5"><i
                                     class="fas fa-calendar-check text-slate-400 w-3"></i>
-                                <?= $poktan['total_booking'] ?>x Booking</span>
+                                <?= $poktan['total_booking'] ?>x Order</span>
                         </div>
                     </div>
 
@@ -455,4 +455,3 @@ if (sInput) {
     });
 }
 </script>
-

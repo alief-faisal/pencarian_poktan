@@ -183,10 +183,10 @@ if (isset($_SESSION['id'])) {
 
 <body class="bg-[#f2f4f5] text-[#002f34] antialiased flex flex-col min-h-screen">
 
-    <!-- NAVBAR PREMIUM -->
+    <!-- Kontainer Navbar -->
     <nav class="bg-primary text-white shadow-sm sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4">
-            <!-- TOP BAR -->
+            <!-- Top Navbar -->
             <div
                 class="hide-mobile flex justify-between items-center py-1.5 text-[11px] border-b border-white/10 opacity-90">
                 <div class="flex items-center gap-4">
@@ -196,7 +196,7 @@ if (isset($_SESSION['id'])) {
                 </div>
                 <div class="flex items-center gap-4">
                     <?php if(isset($_SESSION['role'])): ?>
-                    <span><i class="far fa-user-circle mr-1"></i>Halo, <span
+                    <span><i class="far fa-user-circle mr-1"></i><span
                             class="font-semibold text-emerald-200"><?= htmlspecialchars($_SESSION['nama']) ?></span></span>
                     <span class="text-white/30">|</span>
                     <a href="auth/logout.php" class="text-rose-300 font-medium">Keluar</a>
@@ -204,7 +204,7 @@ if (isset($_SESSION['id'])) {
                 </div>
             </div>
 
-            <!-- MAIN NAVBAR CONTENT -->
+            <!-- Navbar -->
             <div class="py-3 flex items-center justify-between gap-4 md:gap-6 relative">
                 <div class="logo-container flex-shrink-0">
                     <a href="index.php" class="block">
@@ -377,7 +377,7 @@ if (isset($_SESSION['id'])) {
                 <div class="bg-white border border-slate-200 rounded-md p-6 shadow-sm">
                     <button id="daftarAnggotaBtn" aria-expanded="false" onclick="toggleAnggota()"
                         class="w-full flex items-center justify-between focus:outline-none">
-                        <h2 class="text-lg font-bold text-[#002f34]">Daftar Anggota Tani Terintegrasi</h2>
+                        <h2 class="text-lg font-bold text-[#002f34]">Daftar Anggota</h2>
                         <i class="fa fa-chevron-down ui-transition text-slate-400" style="transform:rotate(0deg);"></i>
                     </button>
                     <div id="daftarAnggotaList" class="mt-4 hidden">
@@ -402,7 +402,7 @@ if (isset($_SESSION['id'])) {
 
                 <!-- BALOK LOKASI MAPS -->
                 <div class="bg-white border border-slate-200 rounded-md p-6 shadow-sm">
-                    <h2 class="text-lg font-bold text-[#002f34] mb-3">Lokasi Pemetaan Kelompok</h2>
+                    <h2 class="text-lg font-bold text-[#002f34] mb-3">Lokasi</h2>
                     <div id="map" class="w-full h-64 border border-slate-200 rounded z-10 shadow-inner"></div>
                 </div>
             </div>
@@ -412,7 +412,7 @@ if (isset($_SESSION['id'])) {
                 <div class="bg-white border border-slate-200 rounded-md p-6 shadow-sm">
                     <?php if (!empty($poktan['harga_sewa'])): ?>
                     <div class="flex items-baseline mb-1">
-                        <span class="text-3xl font-black text-[#002f34]">Rp
+                        <span class="text-3xl font-black text-green-700">Rp
                             <?= number_format(intval($poktan['harga_sewa']), 0, ',', '.') ?></span>
                         <span class="text-xs text-slate-400 ml-1">/ hari</span>
                     </div>
@@ -424,7 +424,7 @@ if (isset($_SESSION['id'])) {
                     <div class="text-slate-400 text-xs flex justify-between border-t border-slate-100 pt-3 mb-5">
                         <span><i class="fas fa-map-marker-alt mr-1"></i>Kec.
                             <?= htmlspecialchars($poktan['kecamatan']) ?>, Pandeglang</span>
-                        <span>Aktif</span>
+
                     </div>
 
                     <?php
@@ -438,14 +438,14 @@ if (isset($_SESSION['id'])) {
                     <?php if ($current_role === 'user'): ?>
                     <a href="booking.php?poktan_id=<?= $poktan['id'] ?>"
                         class="w-full bg-[#002f34] hover:bg-[#002f34]/90 text-white text-sm font-bold py-3 px-4 rounded flex items-center justify-center gap-2 transition-all shadow-sm">
-                        <i class="far fa-calendar-check text-base"></i> Sewa Jasa Sekarang
+                        <i class="far fa-calendar-check text-base"></i> Order Sekarang
                     </a>
                     <?php elseif ($current_role === 'poktan' && $is_owner): ?>
                     <div class="self-disabled">
                         <button type="button"
                             class="w-full bg-slate-200 text-slate-400 text-sm font-bold py-3 px-4 rounded flex items-center justify-center gap-2"
                             disabled>
-                            <i class="far fa-calendar-check text-base"></i> Sewa Jasa Sekarang
+                            <i class="far fa-calendar-check text-base"></i> Order Sekarang
                         </button>
                         <div class="forbidden-overlay text-xs font-semibold text-slate-500"
                             title="Tidak bisa menyewa diri sendiri"><i class="fas fa-ban mr-1"></i> Hak Akses Pemilik
@@ -454,7 +454,7 @@ if (isset($_SESSION['id'])) {
                     <?php else: ?>
                     <a href="auth/login_user_poktan.php"
                         class="w-full bg-primary hover:bg-primary/80 text-white text-sm font-bold py-3 px-4 rounded flex items-center justify-center gap-2 transition-all shadow-sm">
-                        <i class="far fa-calendar-check text-base"></i> Sewa Jasa Sekarang
+                        <i class="far fa-calendar-check text-base"></i> Order Sekarang
                     </a>
                     <?php endif; ?>
                 </div>
@@ -474,7 +474,7 @@ if (isset($_SESSION['id'])) {
                         <button type="button"
                             class="w-full border-2 border-primary text-primary bg-transparent font-bold py-2.5 px-4 rounded text-xs flex items-center justify-center gap-2"
                             disabled>
-                            <i class="far fa-comments text-base"></i> Chat Dengan Penjual
+                            <i class="far fa-comments text-base"></i> Hu
                         </button>
                         <div class="forbidden-overlay text-xs font-semibold text-slate-500"><i
                                 class="fas fa-ban mr-1"></i> Ini Akun Anda</div>
@@ -482,13 +482,13 @@ if (isset($_SESSION['id'])) {
                     <?php else: ?>
                     <a href="chat.php?receiver_id=<?= $chat_target ?>"
                         class="w-full border-2 border-[#002f34] text-[#002f34] bg-white hover:bg-slate-50 font-bold py-2.5 px-4 rounded text-xs flex items-center justify-center gap-2 transition-colors">
-                        <i class="far fa-comments text-base"></i> Chat Dengan Penjual
+                        <i class="far fa-comments text-base"></i> Chat
                     </a>
                     <?php endif; ?>
                     <?php else: ?>
                     <a href="auth/login_user_poktan.php"
                         class="w-full border-2 border-green-700 text-green-700 bg-white font-bold py-2.5 px-4 rounded text-xs flex items-center justify-center gap-2 transition-colors">
-                        <i class="far fa-comments text-base"></i> Chat Dengan Penjual
+                        <i class="far fa-comments text-base"></i> Chat
                     </a>
                     <?php endif; ?>
                 </div>

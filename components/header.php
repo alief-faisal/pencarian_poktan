@@ -38,7 +38,7 @@
                         ?>
                     <a href="<?= $dashboard_url ?>"
                         class="text-white font-semibold hover:text-slate-200 transition-colors">
-                        <i class="far fa-user-circle mr-1"></i>Halo, <?= htmlspecialchars($_SESSION['nama']) ?>
+                        <i class="far fa-user-circle mr-1"></i><?= htmlspecialchars($_SESSION['nama']) ?>
                     </a>
                     <span class="text-white/30">|</span>
                     <a href="auth/logout.php"
@@ -50,7 +50,7 @@
             <!-- ini untuk main menu bar -->
             <div class="py-4 flex items-center justify-between gap-4 md:gap-6 relative">
 
-                <!-- ini untuk logo desktop (tersembunyi di mobile) -->
+                <!-- ini untuk logo desktop  -->
                 <div class="logo-container flex-shrink-0 hidden md:block">
                     <a href="index.php">
                         <img src="assets/images/logod.png" alt="Logo" class="h-10 w-auto object-contain">
