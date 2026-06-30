@@ -1,0 +1,17 @@
+/* =========================================================
+   data_poktan.css — Styles specific to data_poktan.php
+   ========================================================= */
+
+.kecamatan-tag {
+    background-color: #f1f5f9;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+}
+
+.akomodasi-value {
+    color: var(--color-primary-dark);
+    font-weight: 700;
+}

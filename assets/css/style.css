@@ -98,10 +98,6 @@ ul, ol {
     transition: transform 0.7s ease;
 }
 
-.banner-primary:hover img,
-.banner-secondary-item:hover img {
-    transform: scale(1.04);
-}
 
 /* Secondary banners */
 .banner-secondary {
@@ -245,7 +241,7 @@ ul, ol {
     position: relative;
     background: #fff;
     border: 1px solid #e2e8f0;
-    border-radius: 2px;
+    border-radius: 5px;
     overflow: hidden;
     display: flex;
     flex-direction: column;

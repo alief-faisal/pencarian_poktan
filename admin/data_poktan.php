@@ -12,76 +12,110 @@ $poktan_all = query("SELECT * FROM kelompok_tani ORDER BY id DESC");
 
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manajemen Data Poktan</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/admin.css">
+    <link rel="stylesheet" href="../assets/css/data_poktan.css">
 </head>
 
-<body class="bg-gray-100 font-sans flex">
+<body>
 
-    <!-- SIDEBAR -->
-    <aside class="w-64 bg-slate-900 text-slate-300 min-h-screen p-5 flex flex-col justify-between fixed left-0 top-0">
+    <aside class="sidebar">
         <div>
-            <div class="flex items-center gap-3 mb-8 px-2">
-                <i class="fas fa-user-shield text-emerald-500 text-2xl"></i>
-                <span class="text-white font-bold text-lg">Admin Poktan</span>
+            <div class="sidebar-brand">
+                <i class="fas fa-user-shield"></i>
+                <span>Admin Poktan</span>
             </div>
-            <nav class="space-y-1">
-                <a href="dashboard.php"
-                    class="flex items-center gap-3 hover:bg-slate-800 px-4 py-3 rounded-xl font-medium transition">
-                    <i class="fas fa-chart-pie w-5"></i> Dashboard
+            <nav class="sidebar-nav">
+                <a href="../index.php" class="sidebar-link">
+                    <i class="fas fa-house w-5"></i> Beranda
                 </a>
-                <a href="data_poktan.php"
-                    class="flex items-center gap-3 bg-emerald-600 text-white px-4 py-3 rounded-xl font-medium transition shadow-sm">
-                    <i class="fas fa-tractor w-5"></i> Kelompok Tani
+                <a href="dashboard.php" class="sidebar-link">
+                    <i class="fas fa-chart-pie"></i> Dashboard
                 </a>
-                <a href="data_user.php"
-                    class="flex items-center gap-3 hover:bg-slate-800 px-4 py-3 rounded-xl font-medium transition">
-                    <i class="fas fa-users w-5"></i> User Terdaftar
+                <a href="data_poktan.php" class="sidebar-link active">
+                    <i class="fas fa-tractor"></i> Kelompok Tani
                 </a>
-                <a href="data_pesanan.php"
-                    class="flex items-center gap-3 hover:bg-slate-800 px-4 py-3 rounded-xl font-medium transition">
-                    <i class="fas fa-shopping-cart w-5"></i> Pesanan Harian
+                <a href="data_user.php" class="sidebar-link">
+                    <i class="fas fa-users"></i> User Terdaftar
+                </a>
+                <a href="data_pesanan.php" class="sidebar-link">
+                    <i class="fas fa-shopping-cart"></i> Pesanan Harian
                 </a>
             </nav>
         </div>
-        <a href="../auth/logout.php"
-            class="flex items-center gap-3 hover:bg-red-900/40 text-red-400 px-4 py-3 rounded-xl font-medium transition">
-            <i class="fas fa-sign-out-alt w-5"></i> Keluar Sistem
+        <a href="../auth/logout.php" class="sidebar-logout">
+            <i class="fas fa-sign-out-alt"></i> Keluar Sistem
         </a>
     </aside>
 
-    <!-- CONTENT -->
-    <main class="flex-1 ml-64 p-8">
-        <h1 class="text-3xl font-black text-slate-800 mb-6">Manajemen Kelompok Tani</h1>
+    <main class="main-content">
+        <header class="page-header">
+            <h1 class="page-title">Manajemen Kelompok Tani</h1>
+        </header>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-            <table class="w-full text-left text-sm text-gray-600">
-                <thead class="bg-gray-50 text-gray-700 uppercase text-xs border-b">
-                    <tr>
-                        <th class="px-6 py-4 font-bold">Nama Kelompok</th>
-                        <th class="px-6 py-4 font-bold">Ketua</th>
-                        <th class="px-6 py-4 font-bold">Kecamatan</th>
-                        <th class="px-6 py-4 font-bold">No Telp</th>
-                        <th class="px-6 py-4 font-bold">Akomodasi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100">
-                    <?php foreach($poktan_all as $p): ?>
-                    <tr class="hover:bg-gray-50">
-                        <td class="px-6 py-4 font-bold text-gray-900"><?= $p['nama_kelompok'] ?></td>
-                        <td class="px-6 py-4 font-medium"><?= $p['nama_ketua'] ?></td>
-                        <td class="px-6 py-4"><span
-                                class="bg-slate-100 text-slate-800 text-xs font-semibold px-2.5 py-1 rounded-md"><?= $p['kecamatan'] ?></span>
-                        </td>
-                        <td class="px-6 py-4 font-mono text-xs"><?= $p['no_telp'] ?></td>
-                        <td class="px-6 py-4 text-emerald-600 font-bold"><?= $p['akomodasi'] ?></td>
-                    </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
+        <?php if (isset($_SESSION['flash_success'])): ?>
+        <div class="alert alert-success">
+            <i class="fas fa-circle-check"></i>
+            <?= htmlspecialchars($_SESSION['flash_success']) ?>
         </div>
+        <?php unset($_SESSION['flash_success']); ?>
+        <?php endif; ?>
+
+        <?php if (isset($_SESSION['flash_error'])): ?>
+        <div class="alert alert-error">
+            <i class="fas fa-circle-exclamation"></i>
+            <?= htmlspecialchars($_SESSION['flash_error']) ?>
+        </div>
+        <?php unset($_SESSION['flash_error']); ?>
+        <?php endif; ?>
+
+        <section class="card">
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Nama Kelompok</th>
+                            <th>Ketua</th>
+                            <th>Kecamatan</th>
+                            <th>No Telp</th>
+                            <th>Akomodasi</th>
+                            <th class="text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (!empty($poktan_all)): ?>
+                        <?php foreach ($poktan_all as $p): ?>
+                        <tr>
+                            <td class="text-strong"><?= htmlspecialchars($p['nama_kelompok']) ?></td>
+                            <td><?= htmlspecialchars($p['nama_ketua']) ?></td>
+                            <td><span class="kecamatan-tag"><?= htmlspecialchars($p['kecamatan']) ?></span></td>
+                            <td class="text-mono"><?= htmlspecialchars($p['no_telp']) ?></td>
+                            <td class="akomodasi-value"><?= htmlspecialchars($p['akomodasi']) ?></td>
+                            <td class="action-cell">
+                                <form action="delete_poktan.php" method="POST"
+                                    onsubmit="return confirm('Hapus kelompok tani ini? Tindakan ini tidak dapat dibatalkan.');">
+                                    <input type="hidden" name="id" value="<?= intval($p['id']) ?>">
+                                    <button type="submit" class="btn btn-danger">
+                                        <i class="fas fa-trash"></i> Hapus
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                        <?php else: ?>
+                        <tr>
+                            <td colspan="6" class="empty-state">
+                                <i class="fas fa-inbox"></i>
+                                Belum ada data kelompok tani.
+                            </td>
+                        </tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </main>
 
 </body>

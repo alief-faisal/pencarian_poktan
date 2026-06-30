@@ -18,122 +18,105 @@ $distribusi_kecamatan = query("SELECT kecamatan, COUNT(*) as jumlah FROM kelompo
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel Kontrol Admin</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../assets/css/admin.css">
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
 </head>
 
-<body class="bg-gray-100 font-sans antialiased flex">
+<body>
 
-    <!-- SIDEBAR -->
-    <aside
-        class="w-64 bg-slate-900 text-slate-300 min-h-screen p-5 flex flex-col justify-between fixed left-0 top-0 shadow-xl">
+    <aside class="sidebar">
         <div>
-            <div class="flex items-center gap-3 mb-8 px-2">
-                <i class="fas fa-user-shield text-emerald-500 text-2xl"></i>
-                <span class="text-white font-bold text-lg ">Admin Poktan</span>
+            <div class="sidebar-brand">
+                <i class="fas fa-user-shield"></i>
+                <span>Admin Poktan</span>
             </div>
-            <nav class="space-y-1">
-                <a href="dashboard.php"
-                    class="flex items-center gap-3 bg-emerald-600 text-white px-4 py-3 rounded-xl font-medium transition duration-200 shadow-sm">
-                    <i class="fas fa-chart-pie w-5"></i> Dashboard
+            <nav class="sidebar-nav">
+                <a href="../index.php" class="sidebar-link">
+                    <i class="fas fa-house w-5"></i> Beranda
                 </a>
-                <a href="data_poktan.php"
-                    class="flex items-center gap-3 hover:bg-slate-800 px-4 py-3 rounded-xl font-medium transition duration-200">
-                    <i class="fas fa-tractor w-5"></i> Kelompok Tani
+                <a href="dashboard.php" class="sidebar-link active">
+                    <i class="fas fa-chart-pie"></i> Dashboard
                 </a>
-                <a href="data_user.php"
-                    class="flex items-center gap-3 hover:bg-slate-800 px-4 py-3 rounded-xl font-medium transition duration-200">
-                    <i class="fas fa-users w-5"></i> User Terdaftar
+                <a href="data_poktan.php" class="sidebar-link">
+                    <i class="fas fa-tractor"></i> Kelompok Tani
                 </a>
-                <a href="data_pesanan.php"
-                    class="flex items-center gap-3 hover:bg-slate-800 px-4 py-3 rounded-xl font-medium transition duration-200">
-                    <i class="fas fa-shopping-cart w-5"></i> Pesanan Harian
+                <a href="data_user.php" class="sidebar-link">
+                    <i class="fas fa-users"></i> User Terdaftar
+                </a>
+                <a href="data_pesanan.php" class="sidebar-link">
+                    <i class="fas fa-shopping-cart"></i> Pesanan Harian
                 </a>
             </nav>
         </div>
-        <a href="../auth/logout.php"
-            class="flex items-center gap-3 hover:bg-red-900/40 text-red-400 px-4 py-3 rounded-xl font-medium transition duration-200">
-            <i class="fas fa-sign-out-alt w-5"></i> Keluar Sistem
+        <a href="../auth/logout.php" class="sidebar-logout">
+            <i class="fas fa-sign-out-alt"></i> Keluar Sistem
         </a>
     </aside>
 
-    <!-- CONTENT -->
-    <main class="flex-1 ml-64 p-8 min-h-screen">
-        <header class="flex justify-between items-center mb-8">
-            <h1 class="text-3xl font-black text-slate-800 tracking-tight">Dashboard Ringkasan</h1>
-            <div class="text-sm font-semibold text-slate-500"><?= date('D, d M Y') ?></div>
+    <main class="main-content">
+        <header class="page-header">
+            <h1 class="page-title">Dashboard Ringkasan</h1>
+            <div class="page-date"><?= date('D, d M Y') ?></div>
         </header>
 
-        <!-- Statistik Cards -->
-        <section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-            <div
-                class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 flex items-center justify-between hover:shadow-md transition duration-200">
+        <section class="stat-grid">
+            <div class="stat-card">
                 <div>
-                    <span class="block text-xs text-gray-500 font-semibold uppercase  r">Total POKTAN</span>
-                    <span class="text-3xl font-black text-gray-900"><?= $total_poktan ?></span>
+                    <span class="stat-label">Total POKTAN</span>
+                    <span class="stat-value"><?= $total_poktan ?></span>
                 </div>
-                <div
-                    class="bg-emerald-100 h-12 w-12 rounded-xl flex items-center justify-center text-emerald-600 text-xl">
+                <div class="stat-icon stat-icon-green">
                     <i class="fas fa-tractor"></i>
                 </div>
             </div>
 
-            <div
-                class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 flex items-center justify-between hover:shadow-md transition duration-200">
+            <div class="stat-card">
                 <div>
-                    <span class="block text-xs text-gray-500 font-semibold uppercase  r">User
-                        Terdaftar</span>
-                    <span class="text-3xl font-black text-gray-900"><?= $total_user ?></span>
+                    <span class="stat-label">User Terdaftar</span>
+                    <span class="stat-value"><?= $total_user ?></span>
                 </div>
-                <div class="bg-blue-100 h-12 w-12 rounded-xl flex items-center justify-center text-blue-600 text-xl">
+                <div class="stat-icon stat-icon-blue">
                     <i class="fas fa-users"></i>
                 </div>
             </div>
 
-            <div
-                class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 flex items-center justify-between hover:shadow-md transition duration-200">
+            <div class="stat-card">
                 <div>
-                    <span class="block text-xs text-gray-500 font-semibold uppercase  r">Total
-                        Pesanan</span>
-                    <span class="text-3xl font-black text-gray-900"><?= $total_pesanan ?></span>
+                    <span class="stat-label">Total Pesanan</span>
+                    <span class="stat-value"><?= $total_pesanan ?></span>
                 </div>
-                <div class="bg-amber-100 h-12 w-12 rounded-xl flex items-center justify-center text-amber-600 text-xl">
+                <div class="stat-icon stat-icon-amber">
                     <i class="fas fa-shopping-cart"></i>
                 </div>
             </div>
         </section>
 
-        <!-- Tabel Distribusi -->
-        <section class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200">
-            <h2 class="text-lg font-bold text-gray-900 mb-4">
-                <i class="fas fa-map-location-dot text-emerald-600 mr-2"></i>
+        <section class="card">
+            <div class="card-header">
+                <i class="fas fa-map-location-dot"></i>
                 Distribusi Kelompok Tani per Kecamatan
-            </h2>
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm text-gray-600">
-                    <thead class="bg-gray-50 text-gray-700 uppercase text-xs font-semibold  r border-b border-gray-200">
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
                         <tr>
-                            <th class="px-6 py-4">Kecamatan</th>
-                            <th class="px-6 py-4 text-center">Jumlah Kelompok Tani</th>
+                            <th>Kecamatan</th>
+                            <th class="text-center">Jumlah Kelompok Tani</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        <?php if(!empty($distribusi_kecamatan)): ?>
-                        <?php foreach($distribusi_kecamatan as $dist): ?>
-                        <tr class="hover:bg-gray-50 transition duration-150">
-                            <td class="px-6 py-4 font-semibold text-gray-900">
-                                <?= htmlspecialchars($dist['kecamatan']) ?>
-                            </td>
-                            <td class="px-6 py-4 text-center font-bold text-emerald-600">
-                                <?= intval($dist['jumlah']) ?> Kelompok
-                            </td>
+                    <tbody>
+                        <?php if (!empty($distribusi_kecamatan)): ?>
+                        <?php foreach ($distribusi_kecamatan as $dist): ?>
+                        <tr>
+                            <td class="text-strong"><?= htmlspecialchars($dist['kecamatan']) ?></td>
+                            <td class="text-center badge-green"><?= intval($dist['jumlah']) ?> Kelompok</td>
                         </tr>
                         <?php endforeach; ?>
                         <?php else: ?>
                         <tr>
-                            <td colspan="2" class="px-6 py-8 text-center text-gray-400 italic">
-                                <i class="fas fa-inbox text-2xl block mb-2"></i>
+                            <td colspan="2" class="empty-state">
+                                <i class="fas fa-inbox"></i>
                                 Belum ada data kecamatan.
                             </td>
                         </tr>
@@ -143,6 +126,7 @@ $distribusi_kecamatan = query("SELECT kecamatan, COUNT(*) as jumlah FROM kelompo
             </div>
         </section>
     </main>
+
 </body>
 
 </html>

@@ -15,11 +15,16 @@ if (!function_exists('query')) {
     function query($query_string) {
         global $conn; // Mengatasi masalah eror $conn terputus / tidak dikenal
         $result = mysqli_query($conn, $query_string);
+
+        // Untuk DELETE / UPDATE / INSERT, mysqli_query mengembalikan true/false,
+        // bukan resource, jadi tidak bisa di-loop dengan mysqli_fetch_assoc.
+        if ($result === true || $result === false) {
+            return $result;
+        }
+
         $rows = [];
-        if ($result) {
-            while ($row = mysqli_fetch_assoc($result)) {
-                $rows[] = $row;
-            }
+        while ($row = mysqli_fetch_assoc($result)) {
+            $rows[] = $row;
         }
         return $rows;
     }
