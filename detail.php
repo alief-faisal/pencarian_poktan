@@ -208,7 +208,7 @@ if (isset($_SESSION['id'])) {
             <div class="py-3 flex items-center justify-between gap-4 md:gap-6 relative">
                 <div class="logo-container flex-shrink-0">
                     <a href="index.php" class="block">
-                        <img src="assets/images/logod.png" alt="Logo" class="h-9 w-auto object-contain">
+                        <img src="assets/images/logo.png" alt="Logo" class="h-9 w-auto object-contain">
                     </a>
                 </div>
 
@@ -474,7 +474,7 @@ if (isset($_SESSION['id'])) {
                         <button type="button"
                             class="w-full border-2 border-primary text-primary bg-transparent font-bold py-2.5 px-4 rounded text-xs flex items-center justify-center gap-2"
                             disabled>
-                            <i class="far fa-comments text-base"></i> Hu
+                            <i class="far fa-comments text-base"></i> Chat
                         </button>
                         <div class="forbidden-overlay text-xs font-semibold text-slate-500"><i
                                 class="fas fa-ban mr-1"></i> Ini Akun Anda</div>

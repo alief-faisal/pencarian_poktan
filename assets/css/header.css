@@ -1,0 +1,476 @@
+/* ================================================================
+   header.css – Komponen Header / Navigasi Poktan Pandeglang
+   CSS murni, tanpa dependency Tailwind.
+   ================================================================ */
+
+.header {
+    background-color: #1a7431;
+    color: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.header__container {
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 1rem;
+}
+
+/* ── Top info bar ── */
+.header__topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: 0.375rem;
+    font-size: 0.6875rem;
+    opacity: 0.9;
+}
+
+.header__topbar-left,
+.header__topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.header__divider {
+    color: rgba(255,255,255,0.3);
+}
+
+.header__user-link,
+.header__logout-link {
+    color: #fff;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+.header__user-link {
+    font-weight: 600;
+}
+
+.header__user-link:hover,
+.header__logout-link:hover {
+    color: #e2e8f0;
+}
+
+/* ── Main menu bar ── */
+.header__main {
+    padding-block: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    position: relative;
+}
+
+/* Logo */
+.header__logo {
+    flex-shrink: 0;
+}
+
+.header__logo img {
+    height: 2.5rem;
+    width: auto;
+    object-fit: contain;
+    display: block;
+}
+
+/* Search wrapper */
+.header__search-wrapper {
+    flex: 1;
+    max-width: 48rem;
+}
+
+.header__form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+/* ── Dropdown wilayah ── */
+.header__dropdown {
+    position: relative;
+    flex-shrink: 0;
+    width: 200px;
+}
+
+/* 1. Atur tombol dropdown wilayah */
+.header__dropdown-btn {
+    width: 100%;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    color: #1e293b;
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;   /* ⬅️ NAIKKAN padding vertikal ke 0.75rem agar kotaknya lebih tinggi */
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 1px 2px rgba(0,0,0,.05);
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+/* 2. Atur kolom input di dalam searchbar */
+.header__search-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 0.5rem 1rem;    /* ⬅️ NAIKKAN padding vertikal ke 0.5rem agar seimbang dengan total tinggi dropdown */
+    font-size: 0.75rem;
+    color: #1e293b;
+}
+
+.header__dropdown-btn:hover,
+.header__dropdown-btn:focus {
+    border-color: #1a7431;
+    outline: none;
+}
+
+.header__dropdown-btn-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.header__dropdown-btn-label i {
+    color: #1a7431;
+}
+
+.header__dropdown-arrow {
+    color: #94a3b8;
+    font-size: 0.625rem;
+    transition: transform 0.4s ease;
+}
+
+.header__dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    margin-top: 0.75rem;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 15px -3px rgba(0,0,0,.1);
+    z-index: 999;
+    overflow: hidden;
+}
+
+.header__dropdown-menu.show {
+    display: block;
+}
+
+.header__dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    color: #334155;
+    font-size: 0.75rem;
+    font-weight: 500;
+    transition: background 0.2s ease;
+}
+
+.header__dropdown-item i {
+    color: #94a3b8;
+    width: 1rem;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.header__dropdown-item:hover {
+    background-color: #f8fafc;
+}
+
+.header__dropdown-item--gps {
+    border-bottom: 1px solid #f1f5f9;
+    color: #15803d;
+}
+
+.header__dropdown-item--gps i {
+    color: #15803d;
+}
+
+.header__dropdown-item-icon {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.header__dropdown-item-text {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.header__dropdown-item-title {
+    font-weight: 700;
+    font-size: 0.75rem;
+}
+
+.header__dropdown-item-sub {
+    font-size: 0.625rem;
+    color: #94a3b8;
+}
+
+.header__dropdown-section-title {
+    padding: 0.5rem 1rem;
+    background: #f8fafc;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: #000;
+}
+
+.header__dropdown-list {
+    max-height: 15rem;
+    overflow-y: auto;
+}
+
+.header__dropdown-list .header__dropdown-item {
+    border-bottom: 1px solid #f8fafc;
+}
+
+.header__dropdown-list .header__dropdown-item:last-child {
+    border-bottom: none;
+}
+
+/* ── Search box ── */
+.header__search-box {
+    background: #fff;
+    padding: 0.25rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px rgba(0,0,0,.05);
+    display: flex;
+    align-items: center;
+    flex: 1;
+    position: relative;
+    border: 1px solid transparent;
+    transition: border-color 0.2s;
+}
+
+.header__search-box:focus-within {
+    border-color: #1a7431;
+}
+
+.header__search-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 0.375rem 1rem;
+    font-size: 0.75rem;
+    color: #1e293b;
+}
+
+.header__search-input:focus {
+    outline: none;
+}
+
+.header__search-btn {
+    background-color: #1a7431;
+    color: #fff;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.header__search-btn:hover {
+    opacity: 0.9;
+}
+
+.header__suggestion-box {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 0.5rem;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 16px rgba(0,0,0,.1);
+    overflow: hidden;
+    z-index: 50;
+    color: #1e293b;
+}
+
+.header__suggestion-box.show {
+    display: block;
+}
+
+.header__suggestion-list {
+    list-style: none;
+    margin: 0;
+    padding: 0.25rem 0;
+    max-height: 16rem;
+    overflow-y: auto;
+}
+
+/* ── Aksi kanan (chat / login / daftar) ── */
+.header__actions {
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #fff;
+    display: flex;
+}
+
+.header__chat-link {
+    position: relative;
+    font-size: 1.125rem;
+    color: #fff;
+    display: block;
+    padding-block: 0.25rem;
+}
+
+.header__chat-badge {
+    position: absolute;
+    top: -0.375rem;
+    right: -0.375rem;
+    background-color: #e11d48;
+    color: #fff;
+    font-size: 0.5625rem;
+    font-weight: 700;
+    padding: 0.125rem 0.375rem;
+    border-radius: 9999px;
+}
+
+.header__auth-links {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.header__login {
+    color: #fff;
+    transition: color 0.2s;
+}
+
+.header__login:hover {
+    color: #e2e8f0;
+}
+
+.header__register {
+    background-color: #fff;
+    color: #065f46;
+    padding: 0.375rem 0.75rem;
+    border-radius: 0.375rem;
+    box-shadow: 0 1px 2px rgba(0,0,0,.05);
+}
+
+/* ── Hamburger mobile ── */
+.header__hamburger-wrapper {
+    display: none;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.header__hamburger {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    justify-content: center;
+    align-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+}
+
+.header__hamburger span {
+    display: block;
+    width: 1.5rem;
+    height: 3px;
+    background-color: #fff;
+    border-radius: 9999px;
+    transition: all 0.3s ease;
+}
+
+.header__hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+.header__hamburger.active span:nth-child(2) { opacity: 0; }
+.header__hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+/* ── Mobile menu box ── */
+.header__mobile-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: #fff;
+    min-width: 200px;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,.1);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0;
+    z-index: 100;
+    border: 1px solid #e5e7eb;
+}
+
+.header__mobile-menu.active {
+    display: block;
+}
+
+.header__mobile-menu a {
+    display: block;
+    padding: 0.75rem 1.5rem;
+    color: #1f2937;
+    font-weight: 500;
+    font-size: 0.875rem;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.header__mobile-menu a:last-child {
+    border-bottom: none;
+}
+
+/* ── GPS loading spin ── */
+.gps-loading-spin {
+    animation: none !important; /* Mematikan animasi putar */
+    transform: none !important; /* Memastikan ikon tetap tegak */
+}
+
+/* ================================================================
+   RESPONSIVE BREAKPOINTS
+   ================================================================ */
+@media (max-width: 768px) {
+    .header__topbar,
+    .header__logo,
+    .header__dropdown,
+    .header__actions {
+        display: none;
+    }
+
+    .header__hamburger-wrapper {
+        display: flex;
+    }
+
+    .header__search-wrapper {
+        max-width: none;
+    }
+}
+
+@media (min-width: 769px) {
+    .header__hamburger-wrapper {
+        display: none;
+    }
+
+    .header__mobile-menu {
+        display: none !important;
+    }
+}

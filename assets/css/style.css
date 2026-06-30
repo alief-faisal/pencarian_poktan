@@ -1,152 +1,800 @@
-/* ==========================================================================
-   CUSTOM STYLES & ANIMATIONS (Font: Roboto)
-   ========================================================================== */
+/* ================================================================
+   style.css – Poktan Pandeglang
+   Tanpa Tailwind, murni CSS. BEM naming convention.
+   (Catatan: aturan khusus header/navigasi sudah dipindahkan
+   ke assets/css/header.css)
+   ================================================================ */
 
 /* Import font Roboto dari Google Fonts */
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
 
+/* ── Reset & Base ── */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+}
+
 body {
     font-family: 'Roboto', sans-serif;
+    font-size: 0.875rem;          /* 14px */
+    line-height: 1.6;
+    color: #334155;               /* slate-700 */
+    background-color: #f8fafc;    /* slate-50 */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
-.ui-transition {
-    transition: all 0.2s ease-in-out;
+img {
+    display: block;
+    max-width: 100%;
+    height: auto;
 }
 
-.bg-primary {
-    background-color: #1a7431;
+a {
+    color: inherit;
+    text-decoration: none;
 }
 
-.bg-search-green {
-    background-color: #114e20;
+ul, ol {
+    list-style: none;
 }
 
-/* Shimmer Skeleton Loader */
+/* ── Accessibility helper ── */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ── Layout container ── */
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 1rem;
+}
+
+/* ================================================================
+   SITE BANNER
+   ================================================================ */
+.site-banner {
+    padding-block: 1rem 0;
+}
+
+.banner-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 0.375rem;
+}
+
+/* Primary banner */
+.banner-primary {
+    display: block;
+    height: 140px;
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+
+.banner-primary img,
+.banner-secondary-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.7s ease;
+}
+
+.banner-primary:hover img,
+.banner-secondary-item:hover img {
+    transform: scale(1.04);
+}
+
+/* Secondary banners */
+.banner-secondary {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    gap: 0.375rem;
+    height: 140px;
+}
+
+.banner-secondary-item {
+    display: block;
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+
+@media (min-width: 640px) {
+    .banner-primary,
+    .banner-secondary { height: 200px; }
+}
+
+@media (min-width: 768px) {
+    .banner-primary,
+    .banner-secondary { height: 280px; }
+}
+
+/* ================================================================
+   SITE MAIN
+   ================================================================ */
+.site-main {
+    flex-grow: 1;
+    padding-block: 1.25rem;
+}
+
+/* ================================================================
+   KATEGORI LAYANAN
+   ================================================================ */
+.category-section {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 2px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    padding: 1.25rem 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.category-list {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem 0.5rem;
+    text-align: center;
+}
+
+@media (min-width: 768px) {
+    .category-list {
+        grid-template-columns: repeat(8, 1fr);
+    }
+}
+
+.category-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: #334155;
+    transition: color 0.2s;
+}
+
+.category-item:hover {
+    color: #16a34a;
+}
+
+.category-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px rgba(0,0,0,.06);
+    transition: border-color 0.2s;
+}
+
+
+.category-icon img {
+    width: 2rem;
+    height: 2rem;
+    object-fit: contain;
+}
+
+.category-label {
+    font-size: 0.625rem;
+    font-weight: 500;
+    color: #475569;
+    line-height: 1.3;
+}
+
+@media (min-width: 768px) {
+    .category-icon {
+        width: 4rem;
+        height: 4rem;
+    }
+
+    .category-label {
+        font-size: 0.75rem;
+    }
+}
+
+/* ================================================================
+   POKTAN SECTION
+   ================================================================ */
+.poktan-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* ================================================================
+   CARD GRID
+   ================================================================ */
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+    .card-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (min-width: 1024px) {
+    .card-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* ================================================================
+   CARD
+   ================================================================ */
+.card {
+    position: relative;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 2px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 25.5rem;          /* ⬅️ dipanjangin dikit, dari 24rem */
+    transition: box-shadow 0.2s, transform 0.2s;
+}
+
+/* Thumbnail */
+.card__thumb {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #f1f5f9;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.card__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.card__link {
+    display: block;
+}
+
+/* ⬇️ ditambahkan: stretched link agar seluruh card bisa diklik */
+.card__name a.card__stretched-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.card__chat-btn {
+    position: relative;
+    z-index: 2;                    /* tetap di atas stretched link */
+}
+
+/* Distance badge */
+.card__distance-badge {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: #16a34a;
+    color: #fff;
+    font-size: 0.75rem; /* Diperbesar dari 0.5625rem */
+    font-weight: 500;
+    padding: 0.25rem 0.625rem; /* Sedikit disesuaikan agar padding seimbang dengan teks yang lebih besar */
+    border-bottom-left-radius: 8px; /* Diperbesar dari 2px agar lebih rounded */
+}
+
+/* Card body */
+.card__body {
+    padding: 1rem;                      /* ⬅️ dari 0.875rem, sedikit lebih lega & genap */
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.5rem;                        /* ⬅️ ditambahkan, biar antar elemen jaraknya rata */
+    background: #fff;
+}
+
+.card__name {
+    font-size: 0.875rem; 
+    font-weight: 600;
+    color: #212121; /* ⬅️ Diubah ke hitam khas e-commerce (lebih solid dari #1e293b) */
+    line-height: 1.4;
+    margin: 0; 
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.card__name a {
+    color: inherit;
+    transition: color 0.2s ease; /* ⬅️ 0.5s terlalu lambat, 0.2s terasa lebih responsif */
+}
+
+.card__name a:hover {
+    color: #16a34a;
+}
+
+.card__kecamatan {
+    font-size: 0.75rem; /* ⬅️ Diturunkan sedikit dari nama toko agar hirarkinya jelas, tapi warnanya dipertegas */
+    color: #757575;     /* ⬅️ Abu-abu khas Shopee, jauh lebih terbaca dibanding #94a3b8 */
+    font-weight: 400;   /* ⬅️ Normal weight agar kontras dengan nama yang bold */
+    margin: 0; 
+}
+
+/* Stats (definition list) */
+.card__stats {
+    border-top: 1px solid #f5f5f5; /* ⬅️ Garis abu-abu yang lebih tipis dan bersih */
+    padding-top: 0.625rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.card__stat dd {
+    font-size: 0.75rem; /* ⬅️ Dinaikkan dari 0.625rem (~10px ke ~12px) agar BENAR-BENAR terbaca */
+    color: #757575;     /* ⬅️ Disamakan dengan warna kecamatan agar senada dan clean */
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.card__stat dd i {
+    color: #888888;     /* ⬅️ Warna icon sedikit lebih tegas agar bentuknya jelas */
+    width: 0.875rem;    /* ⬅️ Sedikit disesuaikan dengan ukuran font baru */
+    text-align: center;
+    flex-shrink: 0;
+}
+
+/* Card footer */
+.card__footer {
+    border-top: 1px solid #f1f5f9;
+    padding-top: 0.5rem;
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.card__price {
+    display: flex;
+    flex-direction: column;
+}
+
+.card__price-label {
+    font-size: 0.625rem;       /* ⬅️ dinaikkan dari 0.5625rem */
+    color: #94a3b8;
+    display: block;
+    margin-bottom: 0.125rem;
+}
+
+.card__price-value {
+    font-size: 0.9375rem;      /* ⬅️ dinaikkan dari 0.75rem, biar lebih menonjol */
+    font-weight: 700;          /* ⬅️ dari 600, biar lebih tegas */
+    color: #15803d;
+}
+
+.card__price-unit {
+    font-size: 0.625rem;       /* ⬅️ dinaikkan dari 0.5625rem */
+    color: #94a3b8;
+    font-weight: 400;
+}
+
+/* Chat button */
+.card__chat-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+    background: #fff;
+    padding: 0.375rem;
+    border-radius: 0.375rem;
+    font-size: 0.75rem;
+    transition: background 0.15s, border-color 0.15s;
+    line-height: 1;
+}
+
+.card__chat-btn:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+/* ================================================================
+   FEATURED SECTION
+   ================================================================ */
+.featured-section {
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    .featured-section {
+        display: block;
+        background: rgba(236, 253, 245, 0.6);
+        border: 1px solid rgba(167, 243, 208, 0.7);
+        border-radius: 2px;
+        padding: 1rem;
+    }
+}
+
+.featured-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+/* Featured card */
+.featured-card {
+    background: #fff;
+    border: 1px solid #f1f5f9;
+    border-radius: 2px;
+    display: flex;
+    gap: 1rem;
+    padding: 0.875rem;
+    height: 11rem;
+    transition: box-shadow 0.2s;
+}
+
+.featured-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,.08);
+}
+
+/* Thumb */
+.featured-card__thumb-link {
+    display: block;
+    flex-shrink: 0;
+    width: 33.333%;
+}
+
+.featured-card__thumb {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 2px;
+    overflow: hidden;
+    background: #f1f5f9;
+}
+
+.featured-card__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.featured-card:hover .featured-card__thumb img {
+    transform: scale(1.04);
+}
+
+/* Badge Terlaris */
+.featured-card__badge {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    background: #f59e0b;
+    color: #fff;
+    font-size: 0.5625rem;
+    font-weight: 500;
+    padding: 0.125rem 0.5rem;
+    border-radius: 2px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.12);
+}
+
+/* Body */
+.featured-card__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+}
+
+.featured-card__meta {
+    font-size: 0.625rem;
+    color: #94a3b8;
+    font-weight: 500;
+}
+
+.featured-card__name {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1e293b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 0.25rem;
+}
+
+.featured-card__name a {
+    color: inherit;
+}
+
+.featured-card__name a:hover {
+    color: #16a34a;
+}
+
+.featured-card__kecamatan {
+    font-size: 0.6875rem;
+    color: #94a3b8;
+    font-weight: 500;
+    margin-top: 0.125rem;
+}
+
+.featured-card__ketua {
+    font-size: 0.75rem;
+    color: #64748b;
+    margin-top: 0.5rem;
+}
+
+.featured-card__ketua strong {
+    color: #334155;
+    font-weight: 600;
+}
+
+/* Stats */
+.featured-card__stats {
+    display: flex;
+    gap: 1rem;
+    background: #f8fafc;
+    padding: 0.5rem;
+    border-radius: 2px;
+    margin-top: 0.75rem;
+    width: max-content;
+}
+
+.featured-card__stat dd {
+    font-size: 0.625rem;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.featured-card__stat dd i {
+    color: #94a3b8;
+}
+
+/* Footer */
+.featured-card__footer {
+    border-top: 1px solid #f1f5f9;
+    padding-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.featured-card__price-label {
+    font-size: 0.625rem;
+    color: #94a3b8;
+}
+
+.featured-card__price {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #15803d;
+}
+
+.featured-card__price-unit {
+    font-size: 0.625rem;
+    font-weight: 400;
+    color: #94a3b8;
+}
+
+/* ================================================================
+   EMPTY STATE
+   ================================================================ */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    font-size: 0.75rem;
+    color: #94a3b8;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.empty-state i {
+    font-size: 2rem;
+    color: #cbd5e1;
+}
+
+/* ================================================================
+   SKELETON LOADER
+   ================================================================ */
 @keyframes shimmer {
-    0% { background-position: -200% 0; }
+    0%   { background-position: -200% 0; }
     100% { background-position: 200% 0; }
 }
 
-.shimmer-bg {
+.poktan-section[hidden] {
+    display: none !important;
+}
+.shimmer-bg,
+.skeleton-block,
+.skeleton-line {
     background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite linear;
 }
 
-/* Custom Dropdown UI (Ref: contoh dropdown.png) */
-.dropdown-container {
-    position: relative;
-    width: 240px; 
+/* Skeleton card */
+.card--skeleton {
+    pointer-events: none;
+    height: 25.5rem;
 }
 
-.dropdown-menu-custom {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    width: 100%; 
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-    z-index: 999;
-    overflow: hidden;
+.card--skeleton .card__thumb {
+    width: 100%;
+    aspect-ratio: 4 / 3;
 }
 
-/* Tampil instan tanpa efek delay pada box menunya */
-.dropdown-menu-custom.show {
-    display: block !important;
-}
-
-.dropdown-item-custom {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 16px;
-    cursor: pointer;
-    transition: background 0.2s ease;
-}
-
-.dropdown-item-custom:hover {
-    background-color: #f8fafc;
-}
-
-/* Hamburger Menu Mobile */
-.mobile-menu {
-    display: none;
-    position: absolute;
-    top: 100%;
-    right: 0;
-    background: white;
-    min-width: 200px;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-    border-radius: 0.5rem;
-    padding: 0.5rem 0;
-    z-index: 100;
-    border: 1px solid #e5e7eb;
-}
-
-.mobile-menu.active {
-    display: block;
-}
-
-.mobile-menu a {
-    display: block;
-    padding: 0.75rem 1.5rem;
-    color: #1f2937;
-    font-weight: 500;
-    font-size: 0.875rem;
-    border-bottom: 1px solid #f3f4f6;
-}
-
-.hamburger-btn {
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 0.5rem;
+.card--skeleton .card__body {
+    padding: 0.875rem;
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    width: 30px;
-    height: 30px;
-    justify-content: center;
-    align-items: center;
+    gap: 0.75rem;
 }
 
-.hamburger-btn span {
-    display: block;
-    width: 24px;
-    height: 2px;
-    background: white;
+/* Skeleton lines */
+.skeleton-line {
+    height: 0.75rem;
+    border-radius: 4px;
+}
+
+.skeleton-line--title  { width: 83.33%; height: 1rem; }
+.skeleton-line--sub    { width: 50%; }
+.skeleton-line--short  { width: 66.67%; }
+.skeleton-line--xs     { width: 33.33%; }
+
+/* Skeleton featured */
+.featured-grid--skeleton {
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    .featured-grid--skeleton {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        background: rgba(236, 253, 245, 0.6);
+        border: 1px solid rgba(167, 243, 208, 0.7);
+        border-radius: 2px;
+        padding: 1rem;
+    }
+}
+
+.featured-card--skeleton {
+    background: #fff;
     border-radius: 2px;
-    transition: all 0.3s ease;
+    display: flex;
+    gap: 1rem;
+    padding: 0.875rem;
+    height: 11rem;
 }
 
-.hamburger-btn.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
-.hamburger-btn.active span:nth-child(2) { opacity: 0; }
-.hamburger-btn.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
-
-/* Spin animasi lambat 0.7s khusus indikator GPS */
-.gps-loading-spin {
-    animation: fa-spin 0.7s infinite linear !important;
+.featured-card--skeleton .featured-card__thumb {
+    flex-shrink: 0;
+    width: 33.333%;
+    height: 100%;
+    border-radius: 2px;
 }
 
-/* Responsive Breakpoints Break */
-@media (max-width: 768px) {
-    .hide-mobile { display: none !important; }
-    .show-mobile { display: block !important; }
-    .mobile-nav-actions { display: flex !important; align-items: center; gap: 0.75rem; }
-    .desktop-nav-actions { display: none !important; }
-    .logo-container { display: none !important; }
-    .mobile-only-search { display: block !important; }
-    .desktop-search { display: none !important; }
+.featured-card--skeleton .featured-card__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 0.25rem;
 }
 
-@media (min-width: 769px) {
-    .show-mobile { display: none !important; }
-    .mobile-nav-actions { display: none !important; }
-    .desktop-nav-actions { display: flex !important; }
-    .logo-container { display: block !important; }
-    .mobile-only-search { display: none !important; }
-    .desktop-search { display: block !important; }
+/* ================================================================
+   AUTOCOMPLETE SUGGESTION BOX
+   (JS-controlled; posisi ditangani oleh script)
+   ================================================================ */
+.suggestion-box {
+    position: absolute;
+    z-index: 50;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 16px rgba(0,0,0,.10);
+    overflow: hidden;
+    min-width: 240px;
+}
+
+.suggestion-box[hidden],
+.suggestion-box.hidden {
+    display: none;
+}
+
+.suggestion-list {
+    list-style: none;
+    margin: 0;
+    padding: 0.25rem 0;
+}
+
+.suggestion-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    font-size: 0.75rem;
+    color: #1e293b;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.suggestion-item:hover,
+.suggestion-item:focus {
+    background: #f8fafc;
+    outline: none;
+}
+
+.suggestion-item__price {
+    font-weight: 600;
+    color: #15803d;
+    white-space: nowrap;
+    margin-left: 1rem;
+}
+
+/* ================================================================
+   RESPONSIVE TWEAKS
+   ================================================================ */
+@media (max-width: 400px) {
+    .category-list {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem 0.25rem;
+    }
+
+    .category-icon {
+        width: 3rem;
+        height: 3rem;
+    }
+
+    .category-icon img {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
+}
+
+/* ================================================================
+   REDUCED MOTION
+   ================================================================ */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ================================================================
+   UTILITY CLASSES TAMBAHAN
+   ================================================================ */
+.ui-transition {
+    transition: all 0.2s ease-in-out;
+}
+
+.bg-search-green {
+    background-color: #114e20;
 }
